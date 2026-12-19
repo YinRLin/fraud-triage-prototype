@@ -20,6 +20,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .acc-btn{border-color:var(--acc);color:var(--acc);font-weight:700}
 .acc-btn:hover{background:var(--acc2)}
+.chip-rm{min-height:24px;min-width:24px;padding:0 7px;margin-inline-start:6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:12px;line-height:1.2;vertical-align:middle}
+.chip-rm:hover{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+.hist li{margin:4px 0}
+.init-box{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+.init-box ul{margin:6px 0 0;padding-left:1.2em}
+.init-box li{font-size:14px;color:var(--mut);margin:4px 0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .small{font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -47,11 +53,6 @@ main.wrap{padding-block:24px 40px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:22px}
 .step h2{font-size:clamp(22px,3vw,30px);font-weight:900;margin-bottom:6px}
-.checks{display:grid;gap:8px;margin:16px 0}
-.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
-.checks label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
-.checks input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--acc)}
-.grp{font-size:13px;font-weight:700;color:var(--mut);margin-top:10px}
 textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
 .q{font-size:clamp(22px,3.2vw,30px);font-weight:700;line-height:1.35;margin:14px 0 22px}
@@ -64,9 +65,6 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
 .big{min-height:170px;font-size:17px;line-height:1.7}
 .eg{display:grid;gap:8px;margin-top:12px}
 .eg button{text-align:left;border:1px dashed var(--line);background:var(--bg);font-size:15px;line-height:1.5;padding:10px 12px}
-.found label{border-color:var(--acc);background:var(--acc2)}
-.found label:has(input:not(:checked)){background:none;border-color:var(--line);opacity:.75}
-.ev{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
@@ -153,7 +151,7 @@ th{font-size:13px;color:var(--mut)}
 </main>
 
 <style>footer{border-top:1px solid var(--line);padding:18px 0 30px}</style>
-<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 <span class="code">12514780…</span>）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。在 Claude 環境中自動使用 AI 整理描述；於 GitHub Pages 等獨立網頁環境預設使用離線規則比對（可於第 1 步進階設定中自行填入 Gemini API Key、本機 Ollama 或 Claude API Key 啟用 AI 整理，金鑰僅存於瀏覽器）。展示用，請勿輸入真實個人資料。</div></footer>
+<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 <span class="code">12514780…</span>）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。輸入敘述後會自動擷取特徵並直接進入動態追問（問是／否）；辨識出的項目會顯示於問答頁下方，若有誤判可點「×」取消並重算。在 Claude 環境中自動使用 AI 整理；於 GitHub Pages 預設使用離線規則比對（可於第 1 步進階設定選填 Gemini API Key、本機 Ollama 或 Claude API Key，金鑰僅存於瀏覽器）。展示用，請勿輸入真實個人資料。</div></footer>
 
 <script>
 {
@@ -599,18 +597,18 @@ function bindAiCfg(){
 }
 
 function stageStart(){
-  $('stage').innerHTML = `<span class="badge">第 1 步</span><h2>發生了什麼事？</h2>
-  <div class="small">你可以先用自己的話簡述經過（系統整理後再逐題問你是非題），或<b>直接跳過描述、讓系統立即挑題問你「是／否」</b>。</div>
-  <textarea id="free" class="big" style="margin-top:14px" placeholder="例如：我用遊戲點數付款給對方／我在交友軟體認識一個網友……（也可留空，直接按「直接逐題問我（是／否）」）"></textarea>
+  $('stage').innerHTML = `<span class="badge">第 1 步・案情描述</span><h2>發生了什麼事？</h2>
+  <div class="small">請用自己的話簡述經過（怎麼認識對方、對方說了什麼、要你做什麼）。按下一步後，系統會直接挑選最關鍵的<b>「是／否」</b>問題逐題釐清；也可以留空直接開始問答。</div>
+  <textarea id="free" class="big" style="margin-top:14px" placeholder="例如：我用遊戲點數付款給對方／我在交友軟體認識一個網友……"></textarea>
   <div class="row">
-    <button class="pri" id="go">整理描述並下一步</button>
-    <button class="acc-btn" id="direct-qa">直接逐題問我（是／否）</button>
+    <button class="pri" id="go">下一步，開始問是／否</button>
+    <button class="acc-btn" id="direct-qa">不輸入，直接問我（是／否）</button>
     <span class="small" id="busy" aria-live="polite"></span>
   </div>
-  <div class="note">提示：描述愈完整，系統可能 0～1 題就達 90% 信心門檻並直接顯示結果；若想體驗系統依期望資訊增益逐題問「是／否」，可按「直接逐題問我（是／否）」或使用下方片段範例。請勿輸入真實個人資料。</div>
-  <div class="small" style="margin-top:18px;font-weight:700">片段範例（虛構，點擊帶入後會進入多輪「是／否」追問）：</div>
+  <div class="note">提示：若輸入的內容已讓單一類型機率達 90%，系統會依停止規則直接顯示結果（仍可手動點「仍要再問一題」）。請勿輸入真實姓名、帳號、電話等個人資料。</div>
+  <div class="small" style="margin-top:18px;font-weight:700">片段範例（虛構，按下後會直接跳到多輪「是／否」提問）：</div>
   <div class="eg">${EXAMPLES.map((x,i)=>`<button data-i="${i}"><span class="badge" style="margin-bottom:2px">${esc(x.tag)}</span><br>${esc(x.text)}</button>`).join('')}</div>
-  <details><summary>完整長敘述範例（資訊較多，可能 0～1 題就達 90% 門檻停止）</summary>
+  <details><summary>完整長敘述範例（資訊較多，可能 0～1 題即達 90% 停止門檻）</summary>
     <div class="eg" style="margin-top:8px">${LONG_EXAMPLES.map((t,i)=>`<button data-li="${i}">${esc(t)}</button>`).join('')}</div>
   </details>
   ${renderAiCfgHtml()}`;
@@ -671,7 +669,7 @@ function byKeyword(text){
 
 async function understand(){
   const text = $('free').value.trim();
-  if (!text) { $('busy').textContent = '請先寫幾句話、點一個範例，或直接按右邊的「直接逐題問我（是／否）」。'; return; }
+  if (!text) { $('busy').textContent = '請先寫幾句話、點一個範例，或按右邊的「不輸入，直接問我（是／否）」。'; return; }
   $('go').disabled = true; $('busy').textContent = '整理中……';
   let found = null, method = '離線規則比對', warnMsg = '';
   const prompt = buildPrompt(text);
@@ -710,59 +708,31 @@ async function understand(){
 
   if (!found) found = byKeyword(text);
   S = fresh(); S.text = text; S.found = found; S.method = method; S.warnMsg = warnMsg;
-  stageConfirm();
+  begin(Object.keys(found), false);
 }
 
-function stageConfirm(){
-  const f1 = Object.keys(S.found).filter(f=>f in Q), f2 = Object.keys(S.found).filter(f=>f in LATE);
-  const lateSelf = f => LATE[f].replace(/^要求你/,'對方要求我').replace(/^你自己/,'我自己').replace(/^想把錢/,'我想把錢');
-  const item = (f,label,on) => `<label><input type="checkbox" value="${f}"${on?' checked':''}><span>${label}${S.found[f]?`<span class="ev">你提到：「${esc(S.found[f])}」</span>`:''}</span></label>`;
-  const restFront = FRONT.filter(f=>!f1.includes(f));
-  const restLate = Object.keys(LATE).filter(f=>!f2.includes(f));
-  $('stage').innerHTML = `<span class="badge">第 2 步</span><h2>${f1.length+f2.length?'我從你的描述看到這些情況':'我還看不出具體的情況'}</h2>
-  <div class="small">${f1.length+f2.length?'不對的請取消勾選；還有其他符合的，可以在下面補勾。':'沒關係，下面有符合的可以先勾；都沒有就直接按「開始釐清」，我會一題一題問你。'}（整理方式：${esc(S.method)}）</div>
-  ${S.warnMsg?`<div class="warn">${esc(S.warnMsg)}</div>`:''}
-  ${f1.length?`<div class="checks found">${f1.map(f=>item(f,Q[f][1],true)).join('')}</div>`:''}
-  ${f2.length?`<div class="grp">已經發生的事</div><div class="checks found">${f2.map(f=>item(f,lateSelf(f),true)).join('')}</div>`:''}
-  <details${f1.length?'':' open'}><summary>還有這些情況嗎？（選填）</summary><div class="checks">${restFront.map(f=>item(f,Q[f][1],false)).join('')}</div></details>
-  <details><summary>已經發生的交付或結果（若已有發生可補勾，選填）</summary><div class="small">系統不會主動追問這些後段事件；只有確定已經發生時才需勾選。</div><div class="checks">${restLate.map(f=>item(f,lateSelf(f),false)).join('')}</div></details>
-  <div class="note" id="stop-hint" aria-live="polite"></div>
-  <div class="row"><button class="pri" id="go">開始逐題釐清（問是／否）</button><button class="acc-btn" id="force-ask" hidden>仍要逐題追問一題</button><button id="back">重新描述</button></div>`;
-  const picked = () => [...document.querySelectorAll('#stage input:checked')].map(x=>x.value);
-  const upd = () => {
-    S.obs = {}; picked().forEach(f=>S.obs[f]=1); drawBars();
-    const b = post(S.obs), top = order(b)[0], maxP = b[top];
-    const rest = FRONT.filter(f=>!(f in S.obs));
-    const maxIg = rest.length ? Math.max(...rest.map(f=>ig(S.obs,f))) : 0;
-    const hint = $('stop-hint'), goBtn = $('go'), forceBtn = $('force-ask');
-    if (maxP >= TAU) {
-      hint.innerHTML = `<div class="warn" style="margin-top:6px">依目前勾選，系統對「${esc(C[top].n)}」的機率已達 <b>${pct(maxP)}%</b>（≥ 90% 停止門檻）。按「直接看結果」會依論文規則停止在 0 題；若想測試挑題問「是／否」，可取消部分勾選，或點「仍要逐題追問一題」。</div>`;
-      goBtn.textContent = '依規則直接看結果';
-      forceBtn.hidden = !rest.length;
-    } else if (rest.length && maxIg < EPS) {
-      hint.innerHTML = `<div class="warn" style="margin-top:6px">剩餘題目最大預期資訊增益僅 ${maxIg.toFixed(3)} bit（&lt; 0.05 bit）。按「依規則直接看結果」會自動停止；你也可點「仍要逐題追問一題」繼續測試。</div>`;
-      goBtn.textContent = '依規則直接看結果';
-      forceBtn.hidden = false;
-    } else if (!rest.length) {
-      hint.textContent = '前段題目已全部確認，按下後會直接顯示結果。';
-      goBtn.textContent = '看結果';
-      forceBtn.hidden = true;
-    } else {
-      hint.textContent = `目前最高機率為「${C[top].s}」${pct(maxP)}%（未達 90%），按下後系統會依期望資訊增益挑題問你「是／否」。`;
-      goBtn.textContent = '開始逐題釐清（問是／否）';
-      forceBtn.hidden = true;
-    }
-  };
-  document.querySelectorAll('#stage input').forEach(x=>x.onchange = upd);
-  $('go').onclick = () => begin(picked(), false);
-  $('force-ask').onclick = () => begin(picked(), true);
-  $('back').onclick = () => { const t = S.text; reset(); $('free').value = t; };
-  upd();
+const lateSelf = f => LATE[f].replace(/^要求你/,'對方要求我').replace(/^你自己/,'我自己').replace(/^想把錢/,'我想把錢');
+const featText = f => Q[f] ? Q[f][1] : lateSelf(f);
+
+function initItemsHtml(withRemove){
+  if (!S.init.length) return '';
+  return S.init.map(f => `<li>從描述辨識：${esc(featText(f))}${S.found[f]?` <span class="small">（「${esc(S.found[f])}」）</span>`:''}${withRemove?`<button type="button" class="chip-rm" data-rm="${esc(f)}" aria-label="取消辨識項目 ${esc(f)}" title="辨識有誤？點此移除並重新計算">× 取消</button>`:''}</li>`).join('');
+}
+
+function bindRemoveInit(container){
+  container.querySelectorAll('[data-rm]').forEach(btn => {
+    btn.onclick = () => {
+      const f = btn.dataset.rm;
+      S.init = S.init.filter(x => x !== f);
+      delete S.obs[f];
+      nextQ(false);
+    };
+  });
 }
 
 function begin(init, forceOne=false){
-  const keep = {text:S.text, found:S.found, method:S.method};
-  S = fresh(); Object.assign(S, keep); S.init = init; init.forEach(f=>S.obs[f]=1); S.phase='ask';
+  const keep = {text:S.text, found:S.found, method:S.method, warnMsg:S.warnMsg};
+  S = fresh(); Object.assign(S, keep); S.init = init.slice(); S.init.forEach(f=>S.obs[f]=1); S.phase='ask';
   nextQ(!!forceOne);
 }
 
@@ -781,15 +751,19 @@ function nextQ(manual=false){
   const why = `為什麼問這題（${esc(S.cur)}）：可以幫忙分辨「${C[pr[0]].s}」和「${C[pr[1]].s}」。同類已報案案件中，${C[pr[0]].s}約 ${pct(T[S.cur][pr[0]])}% 有這個情況，${C[pr[1]].s}約 ${pct(T[S.cur][pr[1]])}%（預期資訊增益約 ${S.curIg.toFixed(3)} bit）。`;
   const n = S.log.length + 1;
   const manualNote = manual && (maxP >= TAU || sc[0][1] < EPS) ? `<div class="warn" style="margin:0 0 12px">手動追問模式：目前其實已達自動停止門檻（最高 ${pct(maxP)}%，本題預期資訊增益 ${S.curIg.toFixed(3)} bit）；回答後會依論文規則重新判斷是否停止。</div>` : '';
-  $('stage').innerHTML = `<span class="badge">第 3 步・第 ${n} 題（${esc(S.cur)}）</span>
-  ${manualNote}
+  const warnHtml = S.warnMsg ? `<div class="warn" style="margin:0 0 12px">${esc(S.warnMsg)}</div>` : '';
+  const metaSrc = S.text ? `<div class="small" style="margin-top:6px">從敘述辨識方式：${esc(S.method)}${S.init.length?'；若上方辨識項目有誤，可點「× 取消」立即重算。':'（未辨識出明確特徵，直接從資訊增益最高題開始問。）'}</div>` : '';
+  $('stage').innerHTML = `<span class="badge">第 2 步・第 ${n} 題（${esc(S.cur)}）</span>
+  ${warnHtml}${manualNote}
   <div class="q">${Q[S.cur][0]}</div>
-  <div class="small" style="margin:-10px 0 18px">${why}剛才已經說過的話，直接按「是」就好。</div>
+  <div class="small" style="margin:-10px 0 18px">${why}</div>
   <div class="ans"><button class="y" data-a="1">是</button><button data-a="0">否</button><button data-a="u">不確定</button></div>
-  <div class="row">${S.log.length?'<button class="link" id="undo">返回上一題</button>':''}<button class="link" id="stop">先看結果</button><button class="link" id="restart">重新開始</button></div>
-  <div class="hist"><div class="small">已知的情況</div><ul>${histHtml()}</ul></div>`;
+  <div class="row">${S.log.length?'<button class="link" id="undo">返回上一題</button>':''}${S.text?'<button class="link" id="edit-desc">修改描述</button>':''}<button class="link" id="stop">先看結果</button><button class="link" id="restart">重新開始</button></div>
+  <div class="hist"><div class="small"><b>已知的情況</b></div><ul>${histHtml(true)}</ul>${metaSrc}</div>`;
   document.querySelectorAll('.ans button').forEach(btn=>btn.onclick=()=>answer(btn.dataset.a));
+  bindRemoveInit($('stage'));
   if ($('undo')) $('undo').onclick = undoLast;
+  if ($('edit-desc')) $('edit-desc').onclick = () => { const t = S.text; reset(); $('free').value = t; $('free').focus(); };
   $('stop').onclick = () => { S.stopWhy = '你選擇提前查看結果'; nextQ_stop(); };
   $('restart').onclick = reset;
   drawBars();
@@ -805,10 +779,10 @@ function undoLast(){
   nextQ(true);
 }
 
-function histHtml(){
-  const a = S.init.map(f=>`<li>你確認：${Q[f]?Q[f][1]:LATE[f]}</li>`);
-  const b = S.log.map(x=>`<li>${Q[x.f][0]} → <b>${x.a}</b></li>`);
-  return (a.concat(b).join('')) || '<li>還沒有</li>';
+function histHtml(withRemove=false){
+  const a = S.init.length ? initItemsHtml(withRemove) : '';
+  const b = S.log.map(x=>`<li>${esc(Q[x.f][0])} → <b>${esc(x.a)}</b></li>`).join('');
+  return (a + b) || '<li>還沒有（系統會依你的回答即時更新右側機率）</li>';
 }
 
 function answer(a){
@@ -845,17 +819,25 @@ function showResult(){
   if (state===1) { head = `你的情況最接近：${C[c1].n}`; body = clsBlock(c1); }
   else if (state===2) { head = `可能是${C[c1].s}或${C[c2].s}`; body = `<p>目前兩類的機率分別是 ${pct(b[c1])}% 與 ${pct(b[c2])}%，還無法確定是哪一類，兩類的建議都列在下面。</p>` + clsBlock(c1) + clsBlock(c2); }
   else { head = '看不出與常見的 7 類詐騙相符'; body = `<div class="callout"><b>這不代表不是詐騙。</b>系統只學過 7 類已報案的詐騙；你的回答沒有出現這 7 類常見的特徵。如果有人要你匯款、交付財物，或提供帳戶、密碼、驗證碼，請先撥 165 查證。</div>`; }
-  const supHtml = sup.length ? `<h3>判定依據</h3><ul>${sup.map(x=>`<li>你回答「${x.v?'是':'否'}」：${Q[x.f]?Q[x.f][1]:LATE[x.f]}<span class="llr">LLR +${x.l.toFixed(2)}</span><br><span class="small">在${C[c1].s}案件中${x.v?'出現':'未出現'}的比例約 ${pct(x.p1)}%，在${C[c2].s}案件中約 ${pct(x.p2)}%。</span></li>`).join('')}</ul>` : '';
+  const warnHtml = S.warnMsg ? `<div class="warn" style="margin:0 0 12px">${esc(S.warnMsg)}</div>` : '';
+  const initBox = S.init.length ? `<div class="init-box"><div class="small"><b>從你的描述自動辨識出</b>（整理方式：${esc(S.method)}；若誤判可點 × 取消並重新計算）</div><ul>${initItemsHtml(true)}</ul></div>` : '';
+  const supHtml = sup.length ? `<h3>判定依據</h3><ul>${sup.map(x=>{
+    const fromInit = S.init.includes(x.f);
+    const lbl = fromInit ? '從描述辨識為「是」' : `你回答「${x.v?'是':'否'}」`;
+    return `<li>${lbl}：${esc(featText(x.f))}<span class="llr">LLR +${x.l.toFixed(2)}</span><br><span class="small">在${C[c1].s}案件中${x.v?'出現':'未出現'}的比例約 ${pct(x.p1)}%，在${C[c2].s}案件中約 ${pct(x.p2)}%。</span></li>`;
+  }).join('')}</ul>` : '';
   const riskHtml = state===3 ? '' : (risk.length
-    ? `<h3>同類案件接下來常見的情況</h3><div class="small">依同類已報案案件的比例估計（已排除你剛才確認發生的項目），不代表一定會發生；遇到這些要求請立刻停下來。</div>${risk.map(r=>`<div class="risk"><div><div>${LATE[r.f]}</div><div class="track"><div class="fill" style="width:${(r.p*100).toFixed(1)}%"></div></div></div><b>${pct(r.p)}%</b></div>`).join('')}`
-    : `<h3>同類案件接下來常見的情況</h3><div class="small">所有後段情境皆已由你確認發生，請立即停止任何付款或交付並聯繫 165 或派出所。</div>`);
-  $('stage').innerHTML = `<div class="res"><span class="badge">第 4 步・結果（問了 ${S.log.length} 題${S.stopWhy?'；'+S.stopWhy:''}）</span><h2>${head}</h2>${supHtml}${riskHtml}<h3>處置建議</h3>${body}
+    ? `<h3>同類案件接下來常見的情況</h3><div class="small">依同類已報案案件的比例估計（已排除描述中提及或已確認發生的項目），不代表一定會發生；遇到這些要求請立刻停下來。</div>${risk.map(r=>`<div class="risk"><div><div>${LATE[r.f]}</div><div class="track"><div class="fill" style="width:${(r.p*100).toFixed(1)}%"></div></div></div><b>${pct(r.p)}%</b></div>`).join('')}`
+    : `<h3>同類案件接下來常見的情況</h3><div class="small">所有後段情境皆已出現，請立即停止任何付款或交付並聯繫 165 或派出所。</div>`);
+  $('stage').innerHTML = `<div class="res"><span class="badge">第 3 步・分診結果（問了 ${S.log.length} 題${S.stopWhy?'；'+S.stopWhy:''}）</span>${warnHtml}<h2>${head}</h2>${initBox}${supHtml}${riskHtml}<h3>處置建議</h3>${body}
   <h3>不論哪一類都請這樣做</h3><ul>${COMMON.map(t=>`<li>${t}</li>`).join('')}</ul>
   <h3>接下來你想怎麼做？</h3>
   <div class="choice"><button id="ok"><b>我了解了，會自己再斟酌</b><span>不會送出任何資料。</span></button><button class="pri" id="report"><b>我想報案</b><span>先回答幾個不含個資的問題，送給分析人員了解案情。</span></button></div>
-  <div class="row">${FRONT.some(f=>!(f in S.obs)&&!S.unk.includes(f))?'<button class="acc-btn" id="ask-more">仍要再問一題（是／否）</button>':''}<button class="link" id="restart">重新開始</button></div>
+  <div class="row">${FRONT.some(f=>!(f in S.obs)&&!S.unk.includes(f))?'<button class="acc-btn" id="ask-more">仍要再問一題（是／否）</button>':''}${S.text?'<button class="link" id="edit-desc-res">修改描述</button>':''}<button class="link" id="restart">重新開始</button></div>
   <div class="small" style="margin-top:8px">研究原型，結果僅供參考，不能取代警察機關的判斷。</div></div>`;
+  bindRemoveInit($('stage'));
   $('ok').onclick = stageDone; $('report').onclick = stageReport; $('restart').onclick = reset;
+  if ($('edit-desc-res')) $('edit-desc-res').onclick = () => { const t = S.text; reset(); $('free').value = t; $('free').focus(); };
   if ($('ask-more')) $('ask-more').onclick = () => { S.phase = 'ask'; nextQ(true); };
   drawBars();
 }
@@ -1021,7 +1003,7 @@ function intake(){
     <div class="f"><span>民眾完成問答時間</span><div class="v">${esc(r.display_time||r.created_at)}</div></div>
     <div class="f"><span>系統判定</span><div class="v">${esc(stateTxt)}<br>${topTxt}</div></div>
     <div class="f full"><span>民眾自述（原文）</span><div class="v">${r.initial_statement?esc(r.initial_statement):'（未填寫）'}</div></div>
-    <div class="f full"><span>民眾確認的初始情況（整理方式：${esc(r.model?.extraction_method||'—')}）</span><div class="v">${initObs.length?initObs.map(o=>esc(o.slot)+' '+esc(Q[o.slot]?Q[o.slot][1]:(LATE[o.slot]||o.slot))).join('；'):'（無）'}</div></div>
+    <div class="f full"><span>從描述辨識的初始情況（整理方式：${esc(r.model?.extraction_method||'—')}）</span><div class="v">${initObs.length?initObs.map(o=>esc(o.slot)+' '+esc(Q[o.slot]?Q[o.slot][1]:(LATE[o.slot]||o.slot))).join('；'):'（無）'}</div></div>
     <div class="f full"><span>問答紀錄（主動追問）</span><table class="stack"><thead><tr><th>輪次</th><th>特徵</th><th>題目</th><th>回答</th></tr></thead><tbody>${askedObs.map(x=>`<tr><td data-l="輪次">${esc(x.turn)}</td><td data-l="特徵">${esc(x.slot)}</td><td data-l="題目">${esc(x.question)}</td><td data-l="回答"><b>${ansTxt(x.answer)}</b></td></tr>`).join('') || '<tr><td colspan="4">（未追問，初始情況即達判定門檻或無有效題目）</td></tr>'}</tbody></table></div>
     <div class="f"><span>判定依據（支持特徵）</span><div class="v">${supTxt}</div></div>
     <div class="f"><span>後續風險提示（未發生項目）</span><div class="v">${riskTxt}</div></div>
