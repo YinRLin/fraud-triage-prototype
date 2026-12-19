@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>詐騙情境分診原型</title>
+<meta name="claude:search" content="詐騙情境分診的研究原型。民眾先用自己的話說明發生了什麼事，系統整理出已知情況讓民眾確認，再逐題問是非題，依公開案例統計即時更新各類詐騙的機率長條，判斷最接近的類型並列出處置建議與查證關鍵字；問答紀錄可帶到受理端表單補填。石灰底、黑字、磚紅重點的對話式自我檢測工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--mut:light-dark(#5d5852,#a7a099);--pan:light-dark(#fff,#221f1c);--line:light-dark(#cfcac3,#3a3631);--acc:#c8371e;--acc2:light-dark(#f6ddd6,#4a221a);--ok:light-dark(#1f5f3a,#8fd3a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:10px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:var(--pan)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.small{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:22px 0}
+header h1{font-size:clamp(28px,4.4vw,44px);font-weight:900;letter-spacing:.01em}
+header p{margin:6px 0 14px;color:light-dark(#cfc9c1,#5d5852);font-size:15px}
+nav{display:flex;gap:4px}
+nav a{color:inherit;text-decoration:none;padding:12px 20px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="wrap">
+  <div><h1>詐騙情境分診原型</h1><p>研究原型：依 165 公開案例統計逐題釐清，找出最接近的詐騙類型。非官方服務，結果僅供參考。</p></div>
+  <nav><a href="#citizen" id="t-citizen">民眾端</a><a href="#intake" id="t-intake">分析人員端</a></nav>
+</div></header>
+
+<style>
+main.wrap{padding-block:24px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:22px}
+.step h2{font-size:clamp(22px,3vw,30px);font-weight:900;margin-bottom:6px}
+.checks{display:grid;gap:8px;margin:16px 0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.checks label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--acc)}
+.grp{font-size:13px;font-weight:700;color:var(--mut);margin-top:10px}
+textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.q{font-size:clamp(22px,3.2vw,30px);font-weight:700;line-height:1.35;margin:14px 0 22px}
+.ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ans button{font-size:18px;font-weight:700;min-height:56px}
+.ans .y{background:var(--acc);border-color:var(--acc);color:#fff}
+.link{border:0;background:none;text-decoration:underline;padding:8px 0;min-height:44px;color:var(--mut)}
+.hist{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.hist li{font-size:14px;color:var(--mut)}
+.big{min-height:170px;font-size:17px;line-height:1.7}
+.eg{display:grid;gap:8px;margin-top:12px}
+.eg button{text-align:left;border:1px dashed var(--line);background:var(--bg);font-size:15px;line-height:1.5;padding:10px 12px}
+.found label{border-color:var(--acc);background:var(--acc2)}
+.found label:has(input:not(:checked)){background:none;border-color:var(--line);opacity:.75}
+.ev{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
+.choice button{text-align:left;padding:16px 18px;min-height:96px;border-radius:14px}
+.choice b{display:block;font-size:18px}.choice span{display:block;font-size:14px;font-weight:400;margin-top:4px;opacity:.8}
+.rq{margin-top:20px}.rq>b{display:block;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.opts input{accent-color:var(--acc);width:18px;height:18px}
+.urgent{border:2px solid var(--acc);border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-bottom:6px}
+</style>
+<style>
+.bars h3{font-size:18px;font-weight:900;margin-bottom:4px}
+.bar{margin:10px 0}
+.bar .lab{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.bar .lab b{font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:7px;background:light-dark(#ece9e4,#2e2a26);overflow:hidden;margin-top:4px}
+.fill{height:100%;background:var(--ink);width:0;transition:width .35s}
+.bar.top .fill{background:var(--acc)}
+.tau{font-size:13px;color:var(--mut);margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+</style>
+<main class="wrap" id="v-citizen">
+  <div class="grid">
+    <section class="panel step" id="stage"></section>
+    <aside class="panel bars" aria-live="polite">
+      <h3>目前判斷</h3>
+      <div class="small">每回答一題就重新計算；機率來自 350 筆 165 公開案例的出現率表。</div>
+      <div id="bars"></div>
+      <div class="tau">達到 90% 就停止追問；剩下的題目對判斷幫助都不大時（預期資訊增益 &lt; 0.05 bit）也會停止。你也可以隨時先看結果。</div>
+    </aside>
+  </div>
+</main>
+
+<style>
+.res h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;margin:4px 0 10px}
+.res h3{font-size:17px;font-weight:900;margin:22px 0 8px}
+.res ul{margin:0;padding-left:1.2em}
+.res li{margin:4px 0}
+.callout{border-left:5px solid var(--acc);background:var(--acc2);padding:12px 16px;border-radius:8px;margin:14px 0}
+.kw{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:2px 8px;margin:3px 4px 3px 0;font-size:14px;background:var(--bg)}
+.risk{display:grid;grid-template-columns:minmax(0,1fr) 4em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.risk .track{margin:0}
+.risk .fill{background:var(--acc)}
+.cls{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+</style>
+
+<style>
+#v-intake .panel{margin-bottom:18px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.full{grid-column:1/-1}
+.f>span{font-size:13px;font-weight:700;color:var(--mut)}
+.f .v{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px}
+.f input:not([type=checkbox]),.f select{min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--pan);font-size:16px}
+.f.edit>span::after{content:"　分析人員填寫";color:var(--acc);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+.paid{display:grid;gap:6px}
+.paid label{display:flex;gap:10px;align-items:center;min-height:36px}
+.paid input{width:18px;height:18px;accent-color:var(--acc)}
+.empty{padding:40px 22px;text-align:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main class="wrap" id="v-intake" hidden>
+  <div id="intake"></div>
+</main>
+
+<style>footer{border-top:1px solid var(--line);padding:18px 0 30px}</style>
+<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 12514780…）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。民眾描述由 AI（使用檢視者自己的 Claude 帳號）整理成特徵後再由民眾確認；無法使用 AI 時改用關鍵字比對。展示用，請勿輸入真實個人資料。</div></footer>
+
+<script>
+{
+/* ---------- 資料 ---------- */
+const C = [
+  {k:'inv', n:'假投資詐騙', s:'假投資'},
+  {k:'rinv', n:'假交友（投資詐財）詐騙', s:'交友投資'},
+  {k:'rom', n:'假交友（徵婚詐財）詐騙', s:'交友徵婚'},
+  {k:'sex', n:'色情應召詐財詐騙', s:'色情應召'},
+  {k:'job', n:'假求職詐騙', s:'假求職'},
+  {k:'loan', n:'假借銀行貸款詐財詐騙', s:'假貸款'},
+  {k:'gov', n:'假冒機構（公務員）詐騙', s:'假冒機構'}
+];
+const T = {
+S01:[.0384615385,.0192307692,.0192307692,.0192307692,.0192307692,.0384615385,.8653846154],
+S02:[.7115384615,.1538461538,.0961538462,.25,.8269230769,.8076923077,.0384615385],
+S03:[.2307692308,.8461538462,.9230769231,.8461538462,.0576923077,.0384615385,.0576923077],
+S05:[.8653846154,.8653846154,.0384615385,.0192307692,.1346153846,.0384615385,.0192307692],
+S06:[.0192307692,.1538461538,.4230769231,.1346153846,.0192307692,.0384615385,.0384615385],
+S07:[.0384615385,.1153846154,.5961538462,.0192307692,.0384615385,.0384615385,.0576923077],
+S08:[.0192307692,.0769230769,.2307692308,.7307692308,.0192307692,.0192307692,.0384615385],
+S09:[.1346153846,.0384615385,.0192307692,.0192307692,.9807692308,.0192307692,.0192307692],
+S10:[.0192307692,.0192307692,.0576923077,.0192307692,.0192307692,.9230769231,.0192307692],
+S11:[.0192307692,.0192307692,.0384615385,.0192307692,.0192307692,.0192307692,.8076923077],
+S12:[.0192307692,.0192307692,.0384615385,.0192307692,.0192307692,.0192307692,.8653846154],
+S13:[.3461538462,.2884615385,.3461538462,.4615384615,.2307692308,.1730769231,.8269230769],
+S14:[.0192307692,.0576923077,.0576923077,.3269230769,.0192307692,.0192307692,.0769230769],
+S15:[.1730769231,.2307692308,.5192307692,.9230769231,.2307692308,.1923076923,.0576923077],
+S16:[.0961538462,.0769230769,.2692307692,.0769230769,.5961538462,.9230769231,.5],
+S17:[.0384615385,.1346153846,.3269230769,.7307692308,.0961538462,.0576923077,.0192307692],
+S18:[.25,.4615384615,.0384615385,.0192307692,.1923076923,.0192307692,.0192307692],
+S19:[.3846153846,.1923076923,.1730769231,.0192307692,.0961538462,.0769230769,.4807692308],
+S20:[.5384615385,.4230769231,.0769230769,.0769230769,.1730769231,.0192307692,.0384615385],
+S21:[.0576923077,.0192307692,.0961538462,.0576923077,.4423076923,.6923076923,.0576923077]
+};
+const Q = {
+S01:['你第一次跟對方接觸，是對方主動打電話給你嗎？','第一次接觸是對方主動打電話給我','怎麼開始的'],
+S02:['是不是你先看到廣告、貼文或徵才資訊，自己主動聯絡對方（例如填資料、加入群組）？','我先看到廣告、貼文或徵才資訊，自己主動聯絡對方（例如填資料、加入群組）','怎麼開始的'],
+S03:['你們是不是以交友、認識網友的方式開始聊天？','對方是以交友、認識網友的方式開始跟我聊天','怎麼開始的'],
+S05:['對方有沒有邀你投資，或說可以保證獲利？','對方邀我投資，或說可以保證獲利','對方提出的名目'],
+S09:['這件事是不是跟找工作、兼職或打工有關？','這件事跟找工作、兼職或打工有關','對方提出的名目'],
+S10:['這件事是不是跟你自己要貸款或借錢有關？','這件事跟我自己要貸款或借錢有關','對方提出的名目'],
+S11:['對方有沒有自稱警察、檢察官、法官或其他公務人員？','對方自稱警察、檢察官、法官或其他公務人員','對方提出的名目'],
+S12:['對方有沒有說你涉案，或是帳戶、身分（被盜用）有問題，需要監管財產或配合調查？','對方說我涉案，或帳戶、身分被盜用有問題，要監管財產或配合調查','對方提出的名目'],
+S06:['你們之間有沒有談感情、交往，或說以結婚為前提？','我們之間有談感情、交往，或說以結婚為前提','過程中發生的事'],
+S07:['對方有沒有說自己有困難或遇到什麼狀況，需要你借錢或幫忙出錢？','對方說自己有困難或遇到狀況，需要我借錢或幫忙出錢','過程中發生的事'],
+S08:['對方有沒有提供付費見面服務（例如約會、按摩），或說見面要先經過經理、主管或平台安排？','對方提供付費見面服務（例如約會、按摩），或說見面要先經過經理、主管或平台安排','過程中發生的事'],
+S13:['過程中有沒有換成另一個人跟你聯絡，例如客服、專員、主管或助理？','過程中換成另一個人跟我聯絡，例如客服、專員、主管或助理','過程中發生的事'],
+S14:['對方有沒有恐嚇或威脅你，例如說要抓你、查封財產或公開你的私密照片？','對方恐嚇或威脅我，例如說要抓我、查封財產或公開我的私密照片','過程中發生的事'],
+S15:['對方有沒有要你先付一筆錢（例如保證金、手續費、稅金、會員費），才能拿到他答應給你的東西（例如獲利款項、貸款撥款、見面）？','對方要我先付一筆錢（例如保證金、手續費、稅金），才能拿到他答應給我的東西','過程中發生的事']
+};
+const FRONT = Object.keys(Q);
+const LATE = {
+S16:'要求你提供或寄出自己的帳戶、提款卡、存摺或網銀密碼',
+S17:'要求你買點數卡或遊戲點數付款',
+S18:'要求你買虛擬貨幣轉給對方',
+S19:'要求你當面把現金、黃金或卡片交給對方派來的人',
+S20:'想把錢領回來時領不出來，或被要求再付錢',
+S21:'你自己的銀行帳戶被列為警示或凍結'
+};
+const LDEF = {
+S16:'被要求提供或交出被害人自己的金融帳戶、提款卡、存摺、網銀帳密、門號或 SIM 卡。',
+S17:'被要求到超商購買點數卡、遊戲點數、禮品卡，並傳序號或照片給對方。',
+S18:'被要求購買虛擬貨幣（USDT、比特幣等）並轉入指定錢包或平台。',
+S19:'被害人與詐騙者或其派來的人見面，當面交付現金、黃金、卡片或貴重物品。',
+S20:'被害人想把錢或獲利從平台領出時，無法出金，或被要求再付錢才能領。',
+S21:'被害人自己的銀行帳戶被列為警示帳戶、被凍結或停用。'
+};
+const DEF = {
+S01:'詐騙者第一次聯繫被害人，是打電話來（含市話、手機、網路電話）。',
+S02:'被害人在網路上看到廣告、貼文、職缺或資訊，主動點擊、留言或聯繫對方；自己加入社群或群組後才認識對方，或自己先在平台填寫資料後才被聯繫，也算。',
+S03:'詐騙者以交友、認識網友、做朋友的方式開始互動（不要求有感情語言）。',
+S05:'詐騙者提出投資、獲利、平台操作、虛擬貨幣投資等名目（含保證獲利話術）。',
+S06:'雙方出現明確的感情語言或關係前提：交往、結婚、戀愛、伴侶或夫妻互稱、產生好感。相親、婚友社等第三方服務本身不算。',
+S07:'詐騙者以自己的困難或需要為由，要求被害人借錢、資助、代墊或支付生活開銷。',
+S08:'詐騙者或其安排的第三方提供交易性質的見面服務或媒介（約會、援交、伴遊、按摩、外送茶、相親、婚友社、交友網站會員等），或見面須經經理、主管、客服等第三方許可或安排；只寫到要見面就得先付錢也算。',
+S09:'詐騙者提出工作、兼職、家庭代工、代購、代收代轉、測試員等徵才名目。',
+S10:'事件的名目是被害人自己要貸款、借款或資金周轉。',
+S11:'詐騙者自稱警察、檢察官、法官、書記官、戶政或其他公務機關人員。',
+S12:'詐騙者以被害人涉案、涉及洗錢、身分遭冒用、個資外洩、帳戶異常、需要監管財產等理由施壓。',
+S13:'同一事件中，由另一個身分的人接手或加入：電話轉接、客服、專員、會計、主管、經理、助理、管理人員等。',
+S14:'詐騙者以抓捕、查封、法律責任、公開私密影像、找麻煩等後果威脅被害人。',
+S15:'為了取得對方承諾的東西（出金、撥款、見面、錄取、收到錢或禮物、解除帳戶），被要求先付保證金、手續費、稅金、解凍金、驗證費、會員費等。',
+...LDEF
+};
+const KW = {
+S01:/(打電話|來電|電話打來|接到.{0,3}電話)/, S02:/(看到.{0,10}(廣告|貼文|徵才|職缺)|廣告|填(了)?資料|加入.{0,6}群組|主動(聯絡|私訊|加))/,
+S03:/(網友|交友|交友軟體|認識(一個|了)?(網友|朋友|男生|女生))/, S05:/(投資|獲利|帶單|保證賺|穩賺|股票|平台操作)/,
+S06:/(交往|男朋友|女朋友|老公|老婆|結婚|感情|戀愛|寶貝)/, S07:/(他|她|對方).{0,10}(生病|住院|急需|缺錢|借錢|醫藥費|學費|機票|關稅)/,
+S08:/(約會|按摩|外送茶|援交|伴遊|婚友社|相親|見面.{0,10}(點數|保證金))/, S09:/(工作|兼職|打工|代工|徵才|應徵|代購|測試員|薪水)/,
+S10:/(貸款|借款|信貸|撥款|我.{0,4}(要|想)借錢)/, S11:/(警察|檢察官|法官|書記官|警官|公務員|戶政)/,
+S12:/(涉案|洗錢|帳戶異常|被盜用|監管|偵查|通緝|個資外洩)/, S13:/(客服|專員|主管|經理|助理|轉接|會計)/,
+S14:/(威脅|恐嚇|要抓|查封|公開.{0,6}照片|找麻煩)/, S15:/(保證金|手續費|稅金|解凍金|驗證費|會員費|先(繳|付).{0,8}才)/,
+S16:/((寄|交|提供|給).{0,6}(提款卡|存摺|帳戶|網銀|密碼|SIM)|(提款卡|存摺|網銀|密碼|SIM).{0,4}(寄|交|給))/, S17:/(點數卡|遊戲點數|禮品卡|超商.{0,6}點數)/,
+S18:/(虛擬貨幣|USDT|泰達幣|比特幣|加密貨幣)/, S19:/(面交|當面交|交給.{0,8}(的人|專員)|黃金)/,
+S20:/(領不出|無法(出金|提領)|出不了金|不能(提領|出金)|要領.{0,10}(卻|但))/, S21:/(警示帳戶|帳戶.{0,4}(凍結|警示)|被警示)/
+};
+const EXAMPLES = [
+ '我在交友軟體認識一個網友，聊了一個多月，他說可以帶我投資虛擬貨幣。我在他給的平台存了 10 萬元，現在要領出來，卻說要先繳稅金。',
+ '有人打電話來說他是檢察官，說我的帳戶涉及洗錢，要我把錢領出來，交給他派來的專員監管。',
+ '我在臉書看到在家打工的廣告，加了 LINE 之後，對方說要先把提款卡寄過去才能領薪水。'
+];
+const RQ = [
+ {id:'paid', q:'你已經付錢或交付財物了嗎？', t:'radio', o:['還沒有','已經有']},
+ {id:'how', q:'用什麼方式付款或交付？（可複選）', t:'checkbox', o:['銀行匯款或轉帳','ATM 操作','超商買點數卡','虛擬貨幣','當面交付現金或黃金','寄出或交出提款卡、存摺、帳戶','其他'], paid:1},
+ {id:'amt', q:'大約損失多少錢？', t:'radio', o:['1 萬元以下','1–10 萬元','10–50 萬元','50–100 萬元','100 萬元以上','不想說'], paid:1},
+ {id:'last', q:'最近一次付款或交付是什麼時候？', t:'radio', o:['今天','3 天內','一週內','一個月內','更早'], paid:1},
+ {id:'now', q:'現在的狀況（可複選）', t:'checkbox', o:['想領錢卻領不出來','對方還在要求我付錢','我的帳戶被警示或凍結','對方威脅我','都沒有']},
+ {id:'since', q:'第一次接觸對方大約是多久以前？', t:'radio', o:['一週內','一個月內','1–3 個月','3 個月以上']},
+ {id:'via', q:'對方用什麼方式跟你聯絡？（可複選）', t:'checkbox', o:['電話','簡訊','LINE','Facebook','Instagram','Telegram','交友軟體','其他']},
+ {id:'still', q:'現在還有跟對方聯絡嗎？', t:'radio', o:['有','沒有']},
+ {id:'ev', q:'你手上有哪些資料？（可複選；報案時再提供，這裡不用上傳）', t:'checkbox', o:['對話截圖','匯款或交易紀錄','對方的帳號、電話或網址','都沒有']}
+];
+const PRE = {S17:['how','超商買點數卡'], S18:['how','虛擬貨幣'], S19:['how','當面交付現金或黃金'], S16:['how','寄出或交出提款卡、存摺、帳戶'], S20:['now','想領錢卻領不出來'], S21:['now','我的帳戶被警示或凍結'], S14:['now','對方威脅我']};
+const COMMON = [
+  '先停下來：不要再匯款、轉帳，也不要交付現金、黃金或卡片。',
+  '不要提供帳戶、提款卡、密碼或簡訊驗證碼給任何人。',
+  '保留證據：對話截圖、對方帳號或電話、網址、轉帳紀錄。',
+  '撥打 165 反詐騙諮詢專線查證，或到附近派出所報案；已經付款的，越早報案越有機會攔阻款項。'
+];
+const ADV = {
+inv:{sum:'以「保證獲利」「老師帶單」吸引你到投資平台操作，帳面看似賺錢，要出金時卻要求先繳稅金、保證金或手續費。',
+  todo:['出金前要你再付錢，就是詐騙的警訊，不要再付。','不要下載對方提供的投資 APP，或點對方給的網址。','投資前可到金管會證期局網站查詢業者是否合法。'],
+  kw:['165打詐儀錶板 假投資','165全民防騙網 假投資','證期局 合法業者查詢']},
+rinv:{sum:'網友先跟你建立感情或信任，再帶你到他「熟悉」的平台投資，之後同樣出現無法出金、要先繳費的情況。',
+  todo:['沒見過面的網友帶你投資，請先停下來。','不要照對方的指示操作平台，也不要再加碼。','把情況說給家人或朋友聽，請他們一起幫你判斷。'],
+  kw:['165打詐儀錶板 假交友 投資','165全民防騙網 交友投資詐騙']},
+rom:{sum:'以交往、結婚為前提建立感情，再以生病、出國、包裹關稅、工作困難等理由一再要錢。',
+  todo:['從沒見過面卻一再要錢，是很典型的警訊。','不要匯款、代付或幫忙收包裹。','要求視訊或當面見面；對方一再推託時，更要小心。'],
+  kw:['165打詐儀錶板 假交友 徵婚','165全民防騙網 愛情詐騙']},
+sex:{sum:'要先買點數或付保證金才能見面，之後再以「操作錯誤」「解除凍結」「經理審核」要求一再付款，甚至恐嚇。',
+  todo:['要先付錢才能見面，就是詐騙；付了也不會見到人。','對方恐嚇時不要因為害怕再付錢，保留紀錄並報警。','不要再提供個人資料或照片。'],
+  kw:['165打詐儀錶板 色情應召','165全民防騙網 交友約會 點數']},
+job:{sum:'以高薪兼職、家庭代工、代收代轉為名，要求你提供帳戶、提款卡、密碼，或先付保證金、教材費。',
+  todo:['正當工作不會要你交出帳戶、提款卡或密碼，也不會要你先付錢。','交出帳戶可能被當成人頭帳戶，自己也可能觸法。','已經寄出卡片的，請立刻聯絡銀行並報案。'],
+  kw:['165打詐儀錶板 假求職','165全民防騙網 求職 人頭帳戶']},
+loan:{sum:'以低利、免審核貸款吸引你，撥款前要求先付手續費、保證金，或要你寄出提款卡「美化帳戶」。',
+  todo:['正規貸款不會在撥款前先收保證金，也不會要你寄出提款卡或存摺。','請直接到銀行或其官方管道申辦貸款。','已經寄出卡片或存摺的，請立刻聯絡銀行並報案。'],
+  kw:['165打詐儀錶板 假貸款','165全民防騙網 貸款詐騙']},
+gov:{sum:'自稱警察、檢察官或公務人員，說你涉案、帳戶或身分被盜用，要求監管帳戶、交付現金或提款卡。',
+  todo:['公務機關不會用電話或 LINE 要你監管財產、交付現金或提款卡。','先掛斷電話，再自己撥 165 或 110 查證；對方要你「不要掛電話直接按 165」的，就是詐騙。','不要回撥對方留下的電話號碼。'],
+  kw:['165打詐儀錶板 假冒機構','刑事警察局 一聽二掛三查證']}
+};
+const TAU = 0.9, EPS = 0.05;
+
+/* ---------- 計算（與論文第三章相同：均等先驗、單純貝氏、條件互資訊） ---------- */
+const post = o => { const lp = C.map((_,i)=>Object.entries(o).reduce((s,[f,v])=>s+Math.log(v?T[f][i]:1-T[f][i]),0)); const m=Math.max(...lp); const e=lp.map(x=>Math.exp(x-m)); const z=e.reduce((a,b)=>a+b,0); return e.map(x=>x/z); };
+const H = p => -p.reduce((s,x)=>s+(x>0?x*Math.log2(x):0),0);
+const ig = (o,f) => { const b=post(o); const p1=b.reduce((s,x,i)=>s+x*T[f][i],0); return H(b)-(p1*H(post({...o,[f]:1}))+(1-p1)*H(post({...o,[f]:0}))); };
+const order = b => b.map((p,i)=>[p,i]).sort((a,c)=>c[0]-a[0]).map(x=>x[1]);
+const pct = x => Math.round(x*100);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 狀態 ---------- */
+let S = null;
+const fresh = () => ({obs:{}, unk:[], log:[], init:[], text:'', phase:'start', cur:null, found:{}, method:'', stopWhy:''});
+S = fresh();
+let REC = [];
+try { REC = JSON.parse(localStorage.getItem('triage-records-v1')||'[]'); } catch(e) { REC = []; }
+const saveRec = () => { try { localStorage.setItem('triage-records-v1', JSON.stringify(REC)); } catch(e) {} };
+let sel = REC.length ? REC[REC.length-1].id : null;
+
+const $ = id => document.getElementById(id);
+
+function drawBars(){
+  const b = post(S.obs), top = order(b)[0];
+  $('bars').innerHTML = C.map((c,i)=>`<div class="bar${i===top&&b[i]>=0.3?' top':''}"><div class="lab"><span>${c.n}</span><b>${pct(b[i])}%</b></div><div class="track"><div class="fill" style="width:${(b[i]*100).toFixed(1)}%"></div></div></div>`).join('');
+}
+
+function stageStart(){
+  $('stage').innerHTML = `<span class="badge">第 1 步</span><h2>發生了什麼事？</h2>
+  <div class="small">請用自己的話說說看：怎麼認識對方、對方說了什麼、要你做什麼。想到什麼寫什麼，不完整也沒關係。</div>
+  <textarea id="free" class="big" style="margin-top:14px" placeholder="例如：我在交友軟體認識一個網友，他說可以帶我投資……"></textarea>
+  <div class="row"><button class="pri" id="go">下一步</button><span class="small" id="busy" aria-live="polite"></span></div>
+  <div class="note">你的描述會交給 AI 整理成幾個重點，再請你確認。請不要寫真實姓名、帳號、電話等個人資料。</div>
+  <div class="small" style="margin-top:18px;font-weight:700">沒有頭緒？點一個範例（虛構）帶入：</div>
+  <div class="eg">${EXAMPLES.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div>`;
+  document.querySelectorAll('.eg button').forEach(b=>b.onclick=()=>{ $('free').value = EXAMPLES[+b.dataset.i]; $('free').focus(); });
+  $('go').onclick = understand;
+  drawBars();
+}
+
+function byKeyword(text){
+  const out = {};
+  const cut = /[，。！？,.!?；;\n]/;
+  for (const [f,re] of Object.entries(KW)) { const m = text.match(re); if (!m) continue;
+    let i = m.index; while (i > 0 && !cut.test(text[i-1])) i--;
+    let j = m.index + m[0].length; while (j < text.length && !cut.test(text[j])) j++;
+    out[f] = text.slice(i, j).trim().slice(0, 40); }
+  return out;
+}
+
+let SAMPLE;
+const sampleReady = (async () => { try { SAMPLE = await window.claude?.use?.('sample'); } catch(e) { SAMPLE = null; } })();
+
+async function understand(){
+  const text = $('free').value.trim();
+  if (!text) { $('busy').textContent = '請先寫幾句話，或點一個範例。'; return; }
+  $('go').disabled = true; $('busy').textContent = '整理中……';
+  let found = null, method = '關鍵字比對';
+  await Promise.race([sampleReady, new Promise(r=>setTimeout(r,3000))]);
+  if (SAMPLE) {
+    const prompt = '你是詐騙案件受理的整理助手。下面是一位民眾用自己的話描述的遭遇。請依照特徵定義，判斷描述中「明確提到」哪些特徵；沒有提到或無法確定的不要列。\n'
+      + '只回覆一個 JSON 物件：鍵是特徵代號，值是描述中支持該特徵的一小段原文（照抄，30 字以內）。例如 {"S03":"在交友軟體認識一個網友","S05":"他說可以帶我投資"}。都沒有就回覆 {}。\n\n# 特徵定義\n'
+      + Object.keys(DEF).map(f=>`${f}：${DEF[f]}`).join('\n') + '\n\n# 民眾描述\n<<<\n' + text.slice(0,3000) + '\n>>>';
+    try {
+      const r = await SAMPLE.json(prompt, {modelTier:'quick'});
+      if (r && typeof r === 'object' && !Array.isArray(r)) { found = {}; for (const [k,v] of Object.entries(r)) if (k in DEF) found[k] = String(v).slice(0,60); method = 'AI 整理'; }
+    } catch(e) { found = null; }
+  }
+  if (!found) found = byKeyword(text);
+  S = fresh(); S.text = text; S.found = found; S.method = method;
+  stageConfirm();
+}
+
+function stageConfirm(){
+  const f1 = Object.keys(S.found).filter(f=>f in Q), f2 = Object.keys(S.found).filter(f=>f in LATE);
+  const item = (f,label,on) => `<label><input type="checkbox" value="${f}"${on?' checked':''}><span>${label}${S.found[f]?`<span class="ev">你提到：「${esc(S.found[f])}」</span>`:''}</span></label>`;
+  const rest = FRONT.filter(f=>!f1.includes(f));
+  $('stage').innerHTML = `<span class="badge">第 2 步</span><h2>${f1.length+f2.length?'我從你的描述看到這些情況':'我還看不出具體的情況'}</h2>
+  <div class="small">${f1.length+f2.length?'不對的請取消勾選；還有其他符合的，可以在下面補勾。':'沒關係，下面有符合的可以先勾；都沒有就直接按「開始釐清」，我會一題一題問你。'}（整理方式：${S.method}）</div>
+  ${f1.length?`<div class="checks found">${f1.map(f=>item(f,Q[f][1],true)).join('')}</div>`:''}
+  ${f2.length?`<div class="grp">已經發生的事</div><div class="checks found">${f2.map(f=>item(f,LATE[f].replace(/^要求你/,'對方要求我').replace(/^你自己/,'我自己').replace(/^想把錢/,'我想把錢'),true)).join('')}</div>`:''}
+  <details${f1.length?'':' open'}><summary>還有這些情況嗎？（選填）</summary><div class="checks">${rest.map(f=>item(f,Q[f][1],false)).join('')}</div></details>
+  <div class="row"><button class="pri" id="go">對，開始釐清</button><button id="back">重新描述</button></div>`;
+  const picked = () => [...document.querySelectorAll('#stage input:checked')].map(x=>x.value);
+  const upd = () => { S.obs = {}; picked().forEach(f=>S.obs[f]=1); drawBars(); };
+  document.querySelectorAll('#stage input').forEach(x=>x.onchange = upd);
+  $('go').onclick = () => begin(picked());
+  $('back').onclick = () => { const t = S.text; reset(); $('free').value = t; };
+  upd();
+}
+
+function begin(init){
+  const keep = {text:S.text, found:S.found, method:S.method};
+  S = fresh(); Object.assign(S, keep); S.init = init; init.forEach(f=>S.obs[f]=1); S.phase='ask'; nextQ();
+}
+
+function nextQ(){
+  const b = post(S.obs);
+  const rest = FRONT.filter(f=>!(f in S.obs) && !S.unk.includes(f));
+  if (Math.max(...b) >= TAU || !rest.length) return showResult();
+  const sc = rest.map(f=>[f, ig(S.obs,f)]).sort((x,y)=>y[1]-x[1]);
+  if (sc[0][1] < EPS) { S.stopWhy = '剩下的題目對判斷幫助都不大'; return showResult(); }
+  S.cur = sc[0][0];
+  let pr = [order(b)[0], order(b)[1]], gap = -1;
+  for (let i=0;i<C.length;i++) for (let j=i+1;j<C.length;j++) { const g = Math.sqrt(b[i]*b[j])*Math.abs(T[S.cur][i]-T[S.cur][j]); if (g>gap) { gap = g; pr = T[S.cur][i]>=T[S.cur][j]?[i,j]:[j,i]; } }
+  const why = `為什麼問這題：可以幫忙分辨「${C[pr[0]].s}」和「${C[pr[1]].s}」。同類已報案案件中，${C[pr[0]].s}約 ${pct(T[S.cur][pr[0]])}% 有這個情況，${C[pr[1]].s}約 ${pct(T[S.cur][pr[1]])}%。`;
+  const n = S.log.length + 1;
+  $('stage').innerHTML = `<span class="badge">第 3 步・第 ${n} 題</span>
+  <div class="q">${Q[S.cur][0]}</div>
+  <div class="small" style="margin:-10px 0 18px">${why}剛才已經說過的話，直接按「是」就好。</div>
+  <div class="ans"><button class="y" data-a="1">是</button><button data-a="0">否</button><button data-a="u">不確定</button></div>
+  <div class="row"><button class="link" id="stop">先看結果</button><button class="link" id="restart">重新開始</button></div>
+  <div class="hist"><div class="small">已知的情況</div><ul>${histHtml()}</ul></div>`;
+  document.querySelectorAll('.ans button').forEach(btn=>btn.onclick=()=>answer(btn.dataset.a));
+  $('stop').onclick = showResult; $('restart').onclick = reset;
+  drawBars();
+}
+
+function histHtml(){
+  const a = S.init.map(f=>`<li>你確認：${Q[f]?Q[f][1]:LATE[f]}</li>`);
+  const b = S.log.map(x=>`<li>${Q[x.f][0]} → <b>${x.a}</b></li>`);
+  return (a.concat(b).join('')) || '<li>還沒有</li>';
+}
+
+function answer(a){
+  const f = S.cur;
+  if (a==='u') { S.unk.push(f); S.log.push({f, a:'不確定'}); }
+  else { S.obs[f] = +a; S.log.push({f, a: a==='1'?'是':'否'}); }
+  nextQ();
+}
+
+function analyse(){
+  const b = post(S.obs), o = order(b), c1 = o[0], c2 = o[1];
+  const yes = Object.values(S.obs).filter(v=>v===1).length;
+  const state = yes===0 ? 3 : (b[c1]>=TAU ? 1 : 2);
+  const sup = Object.entries(S.obs).map(([f,v])=>{const p1=v?T[f][c1]:1-T[f][c1], p2=v?T[f][c2]:1-T[f][c2]; return {f,v,p1,p2,l:Math.log(p1/p2)};}).filter(x=>x.l>0).sort((a,c)=>c.l-a.l).slice(0,3);
+  const risk = Object.keys(LATE).map(f=>({f,p:b.reduce((s,x,i)=>s+x*T[f][i],0)})).sort((a,c)=>c.p-a.p).slice(0,3);
+  return {b,o,c1,c2,state,sup,risk,yes};
+}
+
+function clsBlock(i){
+  const a = ADV[C[i].k];
+  return `<div class="cls"><h3 style="margin-top:0">${C[i].n}</h3><p style="margin:4px 0 8px">${a.sum}</p><ul>${a.todo.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <div class="small" style="margin-top:10px">查證來源（請自行搜尋，系統不提供連結）：</div>${a.kw.map(k=>`<span class="kw">${k}</span>`).join('')}</div>`;
+}
+
+function showResult(){
+  S.phase='result'; const R = analyse(); S.res = R; const {b,c1,c2,state,sup,risk} = R;
+  let head, body = '';
+  if (state===1) { head = `你的情況最接近：${C[c1].n}`; body = clsBlock(c1); }
+  else if (state===2) { head = `可能是${C[c1].s}或${C[c2].s}`; body = `<p>目前兩類的機率分別是 ${pct(b[c1])}% 與 ${pct(b[c2])}%，還無法確定是哪一類，兩類的建議都列在下面。</p>` + clsBlock(c1) + clsBlock(c2); }
+  else { head = '看不出與常見的 7 類詐騙相符'; body = `<div class="callout"><b>這不代表不是詐騙。</b>系統只學過 7 類已報案的詐騙；你的回答沒有出現這 7 類常見的特徵。如果有人要你匯款、交付財物，或提供帳戶、密碼、驗證碼，請先撥 165 查證。</div>`; }
+  const supHtml = sup.length ? `<h3>判定依據</h3><ul>${sup.map(x=>`<li>你回答「${x.v?'是':'否'}」：${Q[x.f]?Q[x.f][1]:x.f}。<span class="small">在${C[c1].s}案件中${x.v?'出現':'未出現'}的比例約 ${pct(x.p1)}%，在${C[c2].s}案件中約 ${pct(x.p2)}%。</span></li>`).join('')}</ul>` : '';
+  const riskHtml = state===3 ? '' : `<h3>同類案件接下來常見的情況</h3><div class="small">依同類已報案案件的比例估計，不代表一定會發生；遇到這些要求請立刻停下來。</div>${risk.map(r=>`<div class="risk"><div><div>${LATE[r.f]}</div><div class="track"><div class="fill" style="width:${(r.p*100).toFixed(1)}%"></div></div></div><b>${pct(r.p)}%</b></div>`).join('')}`;
+  $('stage').innerHTML = `<div class="res"><span class="badge">第 4 步・結果（問了 ${S.log.length} 題${S.stopWhy?'；'+S.stopWhy:''}）</span><h2>${head}</h2>${supHtml}${riskHtml}<h3>處置建議</h3>${body}
+  <h3>不論哪一類都請這樣做</h3><ul>${COMMON.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <h3>接下來你想怎麼做？</h3>
+  <div class="choice"><button id="ok"><b>我了解了，會自己再斟酌</b><span>不會送出任何資料。</span></button><button class="pri" id="report"><b>我想報案</b><span>先回答幾個不含個資的問題，送給分析人員了解案情。</span></button></div>
+  <div class="row"><button class="link" id="restart">重新開始</button></div>
+  <div class="small" style="margin-top:8px">研究原型，結果僅供參考，不能取代警察機關的判斷。</div></div>`;
+  $('ok').onclick = stageDone; $('report').onclick = stageReport; $('restart').onclick = reset;
+  drawBars();
+}
+
+function stageDone(){
+  $('stage').innerHTML = `<div class="res"><span class="badge">好的</span><h2>請記得這幾件事</h2>
+  <ul>${COMMON.map(t=>`<li>${t}</li>`).join('')}</ul>
+  <div class="callout">之後想報案，可以撥 165 反詐騙諮詢專線、到附近派出所，或回到上一頁按「我想報案」。緊急時撥 110。</div>
+  <div class="small">這次的問答沒有送出任何資料。</div>
+  <div class="row"><button id="back">回到結果</button><button class="link" id="restart">重新開始</button></div></div>`;
+  $('back').onclick = showResult; $('restart').onclick = reset;
+}
+
+function stageReport(){
+  const pre = {how:new Set(), now:new Set()};
+  for (const [f,[k,v]] of Object.entries(PRE)) if (S.obs[f]===1) pre[k].add(v);
+  const paidPre = ['S17','S18','S19'].some(f=>S.obs[f]===1);
+  const field = r => `<fieldset class="rq" data-id="${r.id}"${r.paid?' data-paid="1"':''} style="border:0;padding:0;margin-inline:0"><b>${r.q}</b><div class="opts">${r.o.map(o=>`<label><input type="${r.t}" name="${r.id}" value="${o}"${(pre[r.id]&&pre[r.id].has(o))||(r.id==='paid'&&paidPre&&o==='已經有')?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`;
+  $('stage').innerHTML = `<div class="res"><span class="badge">報案前資料</span><h2>先幫分析人員了解案情</h2>
+  <div class="small">這裡<b>不會</b>問你的姓名、電話、身分證或帳號。每題都可以跳過；你剛才提過的情況已先幫你勾好。</div>
+  ${RQ.map(field).join('')}
+  <label class="f rq"><b>還有想補充的嗎？（選填，請不要寫姓名、帳號、電話等個人資料）</b><textarea id="r-note"></textarea></label>
+  <div class="row"><button class="pri" id="submit">送出給分析人員（模擬）</button><button id="back">回到結果</button></div></div>`;
+  const sync = () => { const paid = document.querySelector('input[name=paid]:checked')?.value; document.querySelectorAll('[data-paid]').forEach(x=>x.hidden = paid!=='已經有'); };
+  document.querySelectorAll('input[name=paid]').forEach(x=>x.onchange = sync); sync();
+  $('back').onclick = showResult; $('submit').onclick = submitReport;
+}
+
+function submitReport(){
+  const rep = {};
+  for (const r of RQ) { const v = [...document.querySelectorAll(`input[name="${r.id}"]:checked`)].map(x=>x.value); if (r.paid && rep.paid!=='已經有') continue; rep[r.id] = r.t==='radio' ? (v[0]||'') : v; }
+  rep.note = $('r-note').value.trim();
+  const urgent = rep.paid==='已經有' && ['今天','3 天內'].includes(rep.last);
+  const id = send(rep, urgent);
+  $('stage').innerHTML = `<div class="res"><span class="badge">已送出（模擬）</span><h2>分析人員會先看過你的資料</h2>
+  <p>案件參考編號：<b>${esc(id)}</b></p>
+  ${urgent?'<div class="urgent">你在 3 天內有付款或交付財物，請現在就撥 165 或到附近派出所報案，越早越有機會攔阻款項。</div>':''}
+  <div class="callout">這份資料只是讓分析人員先了解案情。正式報案仍需由警察機關受理，警方會再向你確認細節。</div>
+  <div class="row"><button class="pri" id="see">查看分析人員端（展示用）</button><button class="link" id="restart">重新開始</button></div></div>`;
+  $('see').onclick = () => { location.hash = 'intake'; }; $('restart').onclick = reset;
+}
+
+function send(report, urgent){
+  const R = S.res, now = new Date();
+  const two = n => String(n).padStart(2,'0');
+  const stamp = `${now.getFullYear()-1911}/${two(now.getMonth()+1)}/${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`;
+  const rec = { id:'R'+now.getTime(), time:stamp, init:S.init.slice(), text:S.text, method:S.method, found:S.found, log:S.log.slice(),
+    state:R.state, top:R.o.slice(0,3).map(i=>({n:C[i].n,p:R.b[i]})), sup:R.sup.map(x=>({f:x.f,v:x.v})),
+    risk:R.risk.map(r=>({f:r.f,p:r.p})), theta:'出現率表_凍結_v1（SHA-256 12514780…）', report, urgent,
+    edit:{judge:'', status:'待處理', pri: urgent?'高（可能可攔阻）':'一般', note:''} };
+  REC.push(rec); sel = rec.id; saveRec(); return rec.id;
+}
+
+function reset(){ S = fresh(); stageStart(); }
+
+/* ---------- 受理端 ---------- */
+function intake(){
+  const box = $('intake');
+  if (!REC.length) { box.innerHTML = `<div class="panel empty"><h2 style="font-size:26px;font-weight:900">還沒有紀錄</h2><p>民眾在結果頁按「我想報案」並送出後，紀錄會出現在這裡。</p><div class="row" style="justify-content:center"><button class="pri" id="tocit">到民眾端</button></div></div>`; $('tocit').onclick = () => { location.hash = 'citizen'; }; return; }
+  const r = REC.find(x=>x.id===sel) || REC[REC.length-1]; sel = r.id;
+  const stateTxt = {1:'明確（≥ 90%）',2:'兩類之間（< 90%）',3:'看不出與 7 類相符'}[r.state];
+  box.innerHTML = `<div class="panel">
+  <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="font-size:clamp(22px,3vw,30px);font-weight:900">案件 ${esc(r.id)}</h2>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><span class="small">切換紀錄</span><select id="pick">${REC.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.time)}｜${esc(x.top[0].n)}${x.urgent?'｜優先':''}</option>`).join('')}</select></label></div>
+  ${r.urgent?'<div class="urgent">優先：民眾 3 天內有付款或交付，可能可攔阻，請盡速聯繫。</div>':''}
+  <div class="small">上半部由民眾端自動帶入；有「分析人員填寫」標記的欄位由分析人員補填。展示用，請勿輸入真實個資。</div>
+  <div class="form" style="margin-top:16px">
+    <div class="f"><span>民眾完成問答時間</span><div class="v">${esc(r.time)}</div></div>
+    <div class="f"><span>系統判定</span><div class="v">${esc(stateTxt)}<br>${r.top.map(t=>`${esc(t.n)} ${pct(t.p)}%`).join('、')}</div></div>
+    <div class="f full"><span>民眾自述（原文）</span><div class="v">${r.text?esc(r.text):'（未填寫）'}</div></div>
+    <div class="f full"><span>民眾確認的初始情況（整理方式：${esc(r.method||'—')}）</span><div class="v">${r.init.length?r.init.map(f=>esc(f)+' '+esc(Q[f]?Q[f][1]:LATE[f])).join('；'):'（無）'}</div></div>
+    <div class="f full"><span>問答紀錄</span><table class="stack"><thead><tr><th>#</th><th>特徵</th><th>題目</th><th>回答</th></tr></thead><tbody>${r.log.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.f)}</td><td>${esc(Q[x.f][0])}</td><td><b>${esc(x.a)}</b></td></tr>`).join('') || '<tr><td colspan="4">（未追問，初始情況即達判定門檻）</td></tr>'}</tbody></table></div>
+    <div class="f"><span>判定依據（支持特徵）</span><div class="v">${r.sup.length?r.sup.map(x=>`${esc(x.f)}＝${x.v?'是':'否'}`).join('、'):'（無）'}</div></div>
+    <div class="f"><span>後續風險提示</span><div class="v">${r.state===3?'（不適用）':r.risk.map(x=>`${esc(LATE[x.f])} ${pct(x.p)}%`).join('；')}</div></div>
+    <div class="f full"><span>出現率表版本</span><div class="v">${esc(r.theta)}</div></div>
+  </div></div>
+  <div class="panel"><h2 style="font-size:22px;font-weight:900">民眾填寫的報案前資料（不含個資）</h2>
+  ${r.report?`<table class="stack" style="margin-top:10px"><thead><tr><th>問題</th><th>民眾回答</th></tr></thead><tbody>${RQ.filter(q=>q.id in r.report).map(q=>{const v=r.report[q.id];const t=Array.isArray(v)?v.join('、'):v;return `<tr><td>${esc(q.q.replace(/（.*）/,''))}</td><td>${t?esc(t):'（未填）'}</td></tr>`;}).join('')}<tr><td>補充說明</td><td>${r.report.note?esc(r.report.note):'（未填）'}</td></tr></tbody></table>`:'<p class="small">（這筆紀錄沒有報案前資料）</p>'}</div>
+  <div class="panel"><div class="form">
+    <label class="f edit"><span>分析人員判斷</span><select id="e-judge"><option value="">（請選擇）</option>${C.map(c=>`<option>${c.n}</option>`).join('')}<option>非詐騙</option><option>待查</option></select></label>
+    <label class="f edit"><span>處理狀態</span><select id="e-status">${['待處理','已受理報案','已轉介','已結案'].map(s=>`<option>${s}</option>`).join('')}</select></label>
+    <label class="f edit"><span>優先程度</span><select id="e-pri">${['高（可能可攔阻）','一般','低'].map(s=>`<option>${s}</option>`).join('')}</select></label>
+    <label class="f edit full"><span>備註</span><textarea id="e-note"></textarea></label>
+  </div>
+  <div class="row"><button class="pri" id="save">儲存</button><button id="copy">複製 JSON 紀錄</button><button id="clear">清除全部紀錄</button><span class="small" id="msg" aria-live="polite"></span></div></div>`;
+  const e = r.edit || {};
+  $('e-judge').value = e.judge||''; $('e-status').value = e.status||'待處理'; $('e-pri').value = e.pri||(r.urgent?'高（可能可攔阻）':'一般'); $('e-note').value = e.note||'';
+  $('pick').onchange = ev => { sel = ev.target.value; intake(); };
+  const collect = () => { r.edit = { judge:$('e-judge').value, status:$('e-status').value, pri:$('e-pri').value, note:$('e-note').value }; saveRec(); };
+  $('save').onclick = () => { collect(); $('msg').textContent = '已儲存（只存在這個瀏覽器）。'; };
+  $('copy').onclick = async () => { collect(); try { await navigator.clipboard.writeText(JSON.stringify(r,null,2)); $('msg').textContent = '已複製到剪貼簿。'; } catch(err) { $('msg').textContent = '無法自動複製，請改用瀏覽器的複製功能。'; } };
+  let armed = false;
+  $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = '再按一次確定清除'; return; } REC = []; sel = null; saveRec(); intake(); };
+}
+
+/* ---------- 分頁 ---------- */
+function route(){
+  const v = location.hash === '#intake' ? 'intake' : 'citizen';
+  $('v-citizen').hidden = v!=='citizen'; $('v-intake').hidden = v!=='intake';
+  $('t-citizen').toggleAttribute('aria-current', v==='citizen'); $('t-intake').toggleAttribute('aria-current', v==='intake');
+  if (v==='citizen') { $('t-citizen').setAttribute('aria-current','page'); } else { $('t-intake').setAttribute('aria-current','page'); intake(); }
+}
+window.addEventListener('hashchange', route);
+stageStart(); route();
+}
+</script>
+</body>
+</html>
