@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>詐騙情境分診原型</title>
-<meta name="claude:search" content="詐騙情境分診的研究原型。民眾先用自己的話說明發生了什麼事，系統整理出已知情況讓民眾確認，再逐題問是非題，依公開案例統計即時更新各類詐騙的機率長條，判斷最接近的類型並列出處置建議與查證關鍵字；問答紀錄可帶到受理端表單補填。石灰底、黑字、磚紅重點的對話式自我檢測工具。">
+<meta name="description" content="國立臺灣科技大學碩士論文研究原型：依 165 公開詐騙案例統計（出現率表_凍結_v1）以單純貝氏與期望資訊增益逐題釐清，找出最接近的詐騙類型，並將結構化紀錄銜接分析人員端。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC"
 h1,h2,h3{line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:10px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);background:var(--pan)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .small{font-size:13px;color:var(--mut)}
@@ -65,8 +66,9 @@ textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--line);bo
 .found label:has(input:not(:checked)){background:none;border-color:var(--line);opacity:.75}
 .ev{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.warn{border:1px solid var(--acc);background:var(--acc2);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
 @media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
 .choice button{text-align:left;padding:16px 18px;min-height:96px;border-radius:14px}
@@ -78,6 +80,19 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .opts input{accent-color:var(--acc);width:18px;height:18px}
 .urgent{border:2px solid var(--acc);border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700}
 .badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--acc2);color:var(--acc);margin-bottom:6px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--bg)}
+.pill.on{border-color:var(--ok);color:var(--ok)}
+.ai-cfg{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--bg)}
+.ai-cfg>summary{font-size:14px;font-weight:700;flex-wrap:wrap}
+.ai-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:8px 0 12px}
+@media(max-width:600px){.ai-grid{grid-template-columns:minmax(0,1fr)}}
+.ai-grid .full{grid-column:1/-1}
+.ai-grid input[type=text],.ai-grid input[type=password],.ai-grid select{width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--pan);font-size:14px}
+.ai-grid label.inline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);cursor:pointer;min-height:36px}
+.ai-grid label.inline input{width:16px;height:16px;accent-color:var(--acc)}
+.ai-cfg .row{margin-top:8px;margin-bottom:8px}
+.ai-cfg button{min-height:38px;padding:6px 12px;font-size:14px}
+.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;word-break:break-all}
 </style>
 <style>
 .bars h3{font-size:18px;font-weight:900;margin-bottom:4px}
@@ -112,6 +127,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .risk .track{margin:0}
 .risk .fill{background:var(--acc)}
 .cls{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.llr{font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--ink);margin-inline-start:6px;white-space:nowrap}
 </style>
 
 <style>
@@ -127,9 +143,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut)}
-.paid{display:grid;gap:6px}
-.paid label{display:flex;gap:10px;align-items:center;min-height:36px}
-.paid input{width:18px;height:18px;accent-color:var(--acc)}
 .empty{padding:40px 22px;text-align:center}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
@@ -138,11 +151,16 @@ th{font-size:13px;color:var(--mut)}
 </main>
 
 <style>footer{border-top:1px solid var(--line);padding:18px 0 30px}</style>
-<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 12514780…）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。民眾描述由 AI（使用檢視者自己的 Claude 帳號）整理成特徵後再由民眾確認；無法使用 AI 時改用關鍵字比對。展示用，請勿輸入真實個人資料。</div></footer>
+<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 <span class="code">12514780…</span>）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。在 Claude 環境中自動使用 AI 整理描述；於 GitHub Pages 等獨立網頁環境預設使用離線規則比對（可於第 1 步進階設定中自行填入 Gemini API Key、本機 Ollama 或 Claude API Key 啟用 AI 整理，金鑰僅存於瀏覽器）。展示用，請勿輸入真實個人資料。</div></footer>
 
 <script>
 {
-/* ---------- 資料 ---------- */
+/* ---------- 模型與資料（與論文第三章、附錄 B / G 一致） ---------- */
+const THETA_NAME = '出現率表_凍結_v1';
+const THETA_SHA256 = '12514780a6380af243db0db3a2719c20c868ca3bc226daad2e235d80a56d0892';
+const TAU = 0.9, EPS = 0.05;
+const ADVICE_SHORT = '請撥打 165 反詐騙諮詢專線或洽警察機關';
+
 const C = [
   {k:'inv', n:'假投資詐騙', s:'假投資'},
   {k:'rinv', n:'假交友（投資詐財）詐騙', s:'交友投資'},
@@ -199,6 +217,14 @@ S19:'要求你當面把現金、黃金或卡片交給對方派來的人',
 S20:'想把錢領回來時領不出來，或被要求再付錢',
 S21:'你自己的銀行帳戶被列為警示或凍結'
 };
+const LATE_Q = {
+S16:'有沒有被要求交出自己的帳戶、提款卡、存摺或網銀密碼？',
+S17:'你有沒有被要求買點數卡或遊戲點數付款？',
+S18:'有沒有被要求買虛擬貨幣轉給對方？',
+S19:'有沒有當面把現金、黃金或卡片交給對方派來的人？',
+S20:'想把錢領回來時，是不是領不出來，或被要求再付錢？',
+S21:'你的帳戶有沒有被警示或凍結？'
+};
 const LDEF = {
 S16:'被要求提供或交出被害人自己的金融帳戶、提款卡、存摺、網銀帳密、門號或 SIM 卡。',
 S17:'被要求到超商購買點數卡、遊戲點數、禮品卡，並傳序號或照片給對方。',
@@ -212,11 +238,11 @@ S01:'詐騙者第一次聯繫被害人，是打電話來（含市話、手機、
 S02:'被害人在網路上看到廣告、貼文、職缺或資訊，主動點擊、留言或聯繫對方；自己加入社群或群組後才認識對方，或自己先在平台填寫資料後才被聯繫，也算。',
 S03:'詐騙者以交友、認識網友、做朋友的方式開始互動（不要求有感情語言）。',
 S05:'詐騙者提出投資、獲利、平台操作、虛擬貨幣投資等名目（含保證獲利話術）。',
-S06:'雙方出現明確的感情語言或關係前提：交往、結婚、戀愛、伴侶或夫妻互稱、產生好感。相親、婚友社等第三方服務本身不算。',
-S07:'詐騙者以自己的困難或需要為由，要求被害人借錢、資助、代墊或支付生活開銷。',
-S08:'詐騙者或其安排的第三方提供交易性質的見面服務或媒介（約會、援交、伴遊、按摩、外送茶、相親、婚友社、交友網站會員等），或見面須經經理、主管、客服等第三方許可或安排；只寫到要見面就得先付錢也算。',
+S06:'雙方出現明確的感情語言或關係前提：交往、結婚、戀愛、伴侶或夫妻互稱、產生好感，或被害人認為雙方有共識、互相有感情。相親、婚友社、媒合屬 S08。',
+S07:'詐騙者以自己的困難或需要為由，要求被害人借錢、資助、代墊或支付生活開銷（醫療、學費、房租、工作困難、出國等）。',
+S08:'詐騙者或其安排的第三方提供交易性質的見面服務或媒介（約會、援交、伴遊、按摩、外送茶、相親、婚友社、媒合、交友網站會員，或須經經理、主管、客服等第三方許可才能見面）；只寫到要見面就得先付錢也算。與 S06 可同時為 1。',
 S09:'詐騙者提出工作、兼職、家庭代工、代購、代收代轉、測試員等徵才名目。',
-S10:'事件的名目是被害人自己要貸款、借款或資金周轉。',
+S10:'事件的名目是被害人自己要貸款、借款或資金周轉（不論是被害人主動找，或對方主動推銷）。',
 S11:'詐騙者自稱警察、檢察官、法官、書記官、戶政或其他公務機關人員。',
 S12:'詐騙者以被害人涉案、涉及洗錢、身分遭冒用、個資外洩、帳戶異常、需要監管財產等理由施壓。',
 S13:'同一事件中，由另一個身分的人接手或加入：電話轉接、客服、專員、會計、主管、經理、助理、管理人員等。',
@@ -224,18 +250,32 @@ S14:'詐騙者以抓捕、查封、法律責任、公開私密影像、找麻煩
 S15:'為了取得對方承諾的東西（出金、撥款、見面、錄取、收到錢或禮物、解除帳戶），被要求先付保證金、手續費、稅金、解凍金、驗證費、會員費等。',
 ...LDEF
 };
+/* 強化版離線關鍵字與否定過濾規則（無 AI 時作為安全後備） */
 const KW = {
-S01:/(打電話|來電|電話打來|接到.{0,3}電話)/, S02:/(看到.{0,10}(廣告|貼文|徵才|職缺)|廣告|填(了)?資料|加入.{0,6}群組|主動(聯絡|私訊|加))/,
-S03:/(網友|交友|交友軟體|認識(一個|了)?(網友|朋友|男生|女生))/, S05:/(投資|獲利|帶單|保證賺|穩賺|股票|平台操作)/,
-S06:/(交往|男朋友|女朋友|老公|老婆|結婚|感情|戀愛|寶貝)/, S07:/(他|她|對方).{0,10}(生病|住院|急需|缺錢|借錢|醫藥費|學費|機票|關稅)/,
-S08:/(約會|按摩|外送茶|援交|伴遊|婚友社|相親|見面.{0,10}(點數|保證金))/, S09:/(工作|兼職|打工|代工|徵才|應徵|代購|測試員|薪水)/,
-S10:/(貸款|借款|信貸|撥款|我.{0,4}(要|想)借錢)/, S11:/(警察|檢察官|法官|書記官|警官|公務員|戶政)/,
-S12:/(涉案|洗錢|帳戶異常|被盜用|監管|偵查|通緝|個資外洩)/, S13:/(客服|專員|主管|經理|助理|轉接|會計)/,
-S14:/(威脅|恐嚇|要抓|查封|公開.{0,6}照片|找麻煩)/, S15:/(保證金|手續費|稅金|解凍金|驗證費|會員費|先(繳|付).{0,8}才)/,
-S16:/((寄|交|提供|給).{0,6}(提款卡|存摺|帳戶|網銀|密碼|SIM)|(提款卡|存摺|網銀|密碼|SIM).{0,4}(寄|交|給))/, S17:/(點數卡|遊戲點數|禮品卡|超商.{0,6}點數)/,
-S18:/(虛擬貨幣|USDT|泰達幣|比特幣|加密貨幣)/, S19:/(面交|當面交|交給.{0,8}(的人|專員)|黃金)/,
-S20:/(領不出|無法(出金|提領)|出不了金|不能(提領|出金)|要領.{0,10}(卻|但))/, S21:/(警示帳戶|帳戶.{0,4}(凍結|警示)|被警示)/
+S01:{re:/(打電話|來電|電話打來|接到.{0,4}電話|市話|網路電話|語音通話)/, neg:true},
+S02:{re:/(看到.{0,12}(廣告|貼文|徵才|職缺|影片|推薦)|廣告|填(寫|了)?.{0,4}(資料|表單)|點(了|擊)?.{0,4}連結|加入.{0,8}(群組|社團|社群)|加了.{0,4}(社團|群組)|主動(聯絡|聯繫|私訊|加))/, neg:true},
+S03:{re:/(網友|交友軟體|交友網站|交友|Tinder|Bumble|探探|柴犬|Pairs|Omiai|Omi|Eatgether|配對(到|上)|陌生(人|訊息).{0,6}聊|(IG|Instagram|FB|臉書|Facebook|Threads|LINE).{0,8}認識(一個|了|到)?(網友|朋友|男生|女生|人)|認識(一個|了|到)(網友|朋友|男生|女生))/i, neg:true},
+S05:{re:/(投資|獲利|帶單|保證賺|穩賺|高報酬|投報率|股票|飆股|當沖|期貨|外匯|平台操作|炒幣|儲值.{0,6}賺|老師.{0,6}(教|帶))/, neg:true},
+S06:{re:/(交往|男朋友|女朋友|男友|女友|老公|老婆|結婚|感情|戀愛|曖昧|告白|寶貝|親愛的|喜歡上|暈船)/, neg:true},
+S07:{re:/(他|她|對方|男友|女友|網友|老公|老婆).{0,16}(生病|住院|手術|急需|缺錢|借錢|周轉|醫藥費|學費|房租|機票|關稅|包裹費|海關|生活費|出事|卡關|幫忙出)/, neg:true},
+S08:{re:/(約會|按摩|外送茶|茶莊|援交|伴遊|舒壓|婚友社|相親|媒合|見面.{0,12}(點數|保證金|車馬費|先付|先繳|經理|主管|經紀|同意))/, neg:true},
+S09:{re:/(工作|兼職|打工|家庭代工|代工|徵才|應徵|代購|代收|代轉|測試員|薪水|薪資|求職|錄取|職缺|在家賺|刷單|打字員)/, neg:true},
+S10:{re:/(貸款|借款|信貸|車貸|房貸|撥款|核貸|代辦|借貸|紓困|融資|資金周轉|我.{0,4}(要|想|急需)借錢)/, neg:true},
+S11:{re:/(警察|員警|警官|刑警|偵查隊|檢察官|地檢署|檢察署|法官|法院|書記官|公務員|公務機關|戶政|健保(署|局)|金管會|調查局|(自稱|冒充|說是|來自).{0,6}165)/, neg:true},
+S12:{re:/(涉案|涉及|洗錢|人頭帳戶|帳戶異常|被盜用|證件.{0,4}盜用|個資外洩|監管|偵查不公開|偵查|通緝|傳票|拘票|羈押|配合調查)/, neg:true},
+S13:{re:/(客服|專員|主管|經理|助理|轉接|會計|總監|財務|法務|專人|平台人員|換(成|了)?另一個人|另一位.{0,4}(聯絡|聯繫))/, neg:true},
+S14:{re:/(威脅|恐嚇|要抓|拘提|查封|公開.{0,8}(照片|私密|影片|個資)|散布|找麻煩|黑道|法辦|(不然|否則|威脅|恐嚇|說要).{0,4}(凍結|鎖住|告你|抓))/, neg:true},
+S15:{re:/(保證金|手續費|稅金|所得稅|解凍金|驗證(金|費)|認證費|會員費|開辦費|代辦費|風控金|風險金|違約金|押金|誠意金|先(繳|付|匯|儲).{0,10}(才|以))/, neg:true},
+S16:{re:/((寄|交|提供|給|繳交|拍給).{0,8}(提款卡|金融卡|銀行卡|存摺|帳戶|戶頭|網銀|帳密|密碼|SIM|門號)|(提款卡|金融卡|銀行卡|存摺|帳戶|戶頭|網銀|帳密|密碼|SIM|門號).{0,6}(寄|交|給|提供))/, neg:true},
+S17:{re:/(點數卡|遊戲點數|禮品卡|MyCard|GASH|Apple\s*(禮品|點數)?卡|Google\s*Play\s*卡|App\s*Store\s*卡|點數序號|超商.{0,6}點數|買.{0,8}點數)/i, neg:true},
+S18:{re:/(虛擬貨幣|加密貨幣|USDT|泰達幣|比特幣|BTC|ETH|乙太幣|冷錢包|錢包地址|區塊鏈.{0,4}轉)/i, neg:true},
+S19:{re:/(面交|當面交|親自交|現場交|交給.{0,12}(的人|專員|車手|助理)|黃金|金條)/, neg:true},
+S20:{re:/(領不出|提領不出|無法(出金|提領|領出|領錢)|出不了金|不能(提領|出金|領錢|領)|拒絕出金|不給(領|出金|提領)|卡住.{0,4}領|要領.{0,10}(卻|但|要先))/, neg:false},
+S21:{re:/(警示帳戶|(帳戶|戶頭|帳號).{0,6}(被|變|變成|列為|遭).{0,4}(警示|凍結|停用)|被警示|變警示)/, neg:true, blockBefore:/(不然|否則|要|會|將|威脅|恐嚇).{0,5}$/}
 };
+const NEG_RE = /(?:^|[^但卻不過而])(沒有|並沒|從沒|從未|沒|未曾|未|不是|不算|非|無|不用|不需|免|沒叫|沒要|沒說|沒問).{0,6}$/;
+const CONTRAST_RE = /(但|卻|不過|只是|結果|後來|反而)/;
+
 const EXAMPLES = [
  '我在交友軟體認識一個網友，聊了一個多月，他說可以帶我投資虛擬貨幣。我在他給的平台存了 10 萬元，現在要領出來，卻說要先繳稅金。',
  '有人打電話來說他是檢察官，說我的帳戶涉及洗錢，要我把錢領出來，交給他派來的專員監管。',
@@ -282,24 +322,172 @@ gov:{sum:'自稱警察、檢察官或公務人員，說你涉案、帳戶或身�
   todo:['公務機關不會用電話或 LINE 要你監管財產、交付現金或提款卡。','先掛斷電話，再自己撥 165 或 110 查證；對方要你「不要掛電話直接按 165」的，就是詐騙。','不要回撥對方留下的電話號碼。'],
   kw:['165打詐儀錶板 假冒機構','刑事警察局 一聽二掛三查證']}
 };
-const TAU = 0.9, EPS = 0.05;
 
-/* ---------- 計算（與論文第三章相同：均等先驗、單純貝氏、條件互資訊） ---------- */
-const post = o => { const lp = C.map((_,i)=>Object.entries(o).reduce((s,[f,v])=>s+Math.log(v?T[f][i]:1-T[f][i]),0)); const m=Math.max(...lp); const e=lp.map(x=>Math.exp(x-m)); const z=e.reduce((a,b)=>a+b,0); return e.map(x=>x/z); };
+/* ---------- 計算（與論文第三章完全相同：均等先驗、單純貝氏、條件互資訊） ---------- */
+const post = o => {
+  const lp = C.map((_,i)=>Object.entries(o).reduce((s,[f,v])=>s+Math.log(v?T[f][i]:1-T[f][i]),0));
+  const m = Math.max(...lp);
+  const e = lp.map(x=>Math.exp(x-m));
+  const z = e.reduce((a,b)=>a+b,0);
+  return e.map(x=>x/z);
+};
 const H = p => -p.reduce((s,x)=>s+(x>0?x*Math.log2(x):0),0);
-const ig = (o,f) => { const b=post(o); const p1=b.reduce((s,x,i)=>s+x*T[f][i],0); return H(b)-(p1*H(post({...o,[f]:1}))+(1-p1)*H(post({...o,[f]:0}))); };
+const ig = (o,f) => {
+  const b = post(o);
+  const p1 = b.reduce((s,x,i)=>s+x*T[f][i],0);
+  return H(b) - (p1*H(post({...o,[f]:1})) + (1-p1)*H(post({...o,[f]:0})));
+};
 const order = b => b.map((p,i)=>[p,i]).sort((a,c)=>c[0]-a[0]).map(x=>x[1]);
 const pct = x => Math.round(x*100);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isoLocal = d => {
+  const pad = n => String(n).padStart(2,'0');
+  const off = -d.getTimezoneOffset(), sign = off>=0?'+':'-', abs = Math.abs(off);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${pad(Math.floor(abs/60))}:${pad(abs%60)}`;
+};
+const rocStamp = d => {
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()-1911}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+/* ---------- AI 特徵擷取設定（Claude 環境自動偵測／GitHub Pages 選填金鑰或本機 Ollama） ---------- */
+const CFG_KEY = 'triage-ai-cfg-v1';
+const defaultCfg = () => ({provider:'auto', geminiKey:'', geminiModel:'gemini-3.8-flash', ollamaUrl:'http://localhost:11434', ollamaModel:'gemma4:e4b', claudeKey:'', claudeModel:'', remember:false});
+function loadCfg(){
+  try {
+    const s = sessionStorage.getItem(CFG_KEY) || localStorage.getItem(CFG_KEY);
+    if (s) return {...defaultCfg(), ...JSON.parse(s)};
+  } catch(e) {}
+  return defaultCfg();
+}
+function saveCfg(cfg){
+  try {
+    sessionStorage.removeItem(CFG_KEY);
+    localStorage.removeItem(CFG_KEY);
+    const target = cfg.remember ? localStorage : sessionStorage;
+    target.setItem(CFG_KEY, JSON.stringify(cfg));
+  } catch(e) {}
+}
+function clearCfgKeys(){
+  const c = defaultCfg();
+  try { sessionStorage.removeItem(CFG_KEY); localStorage.removeItem(CFG_KEY); } catch(e) {}
+  return c;
+}
+let AI_CFG = loadCfg();
+let SAMPLE = null;
+const sampleReady = (async () => { try { SAMPLE = await window.claude?.use?.('sample'); } catch(e) { SAMPLE = null; } })();
+
+function buildPrompt(text){
+  return '你是詐騙案件受理的整理助手。下面是一位民眾用自己的話描述的遭遇。請嚴格依照編碼手冊特徵定義與規則，判斷描述中「明確提到」哪些特徵。\n'
+    + '規則：只標註明確發生的事實；否定句（例如「沒有涉案」「沒要我投資」）不算；事後警語或擔憂不算；沒有提到或無法確定的不要列。\n'
+    + '只回覆一個合法 JSON 物件：鍵是特徵代號（S01–S21），值是描述中支持該特徵的一小段原文（照抄，30 字以內）。例如 {"S03":"在交友軟體認識一個網友","S05":"他說可以帶我投資"}。都沒有就回覆 {}。\n\n# 特徵定義\n'
+    + Object.keys(DEF).map(f=>`${f}：${DEF[f]}`).join('\n') + '\n\n# 民眾描述\n<<<\n' + text.slice(0,3000) + '\n>>>';
+}
+
+function parseAiJson(raw, sourceText){
+  if (!raw || typeof raw !== 'string') return null;
+  let s = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/,'').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a !== -1 && b > a) s = s.slice(a, b + 1);
+  let obj;
+  try { obj = JSON.parse(s); } catch(e) { return null; }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (!(k in DEF)) continue;
+    if (v === false || v === null || v === undefined || v === '') continue;
+    const str = typeof v === 'string' ? v.trim().slice(0, 60) : '';
+    const isQuoted = str && sourceText ? sourceText.includes(str) : false;
+    out[k] = str ? (isQuoted ? str : `${str}（AI 摘要）`) : '';
+  }
+  return out;
+}
+
+async function callGemini(prompt, cfg){
+  const key = cfg.geminiKey.trim();
+  const model = (cfg.geminiModel || 'gemini-3.8-flash').trim();
+  if (!key) throw new Error('尚未填入 Gemini API Key');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const res = await fetch(url, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({
+      contents:[{parts:[{text:prompt}]}],
+      generationConfig:{temperature:0, responseMimeType:'application/json'}
+    })
+  });
+  if (!res.ok) {
+    const errTxt = (await res.text().catch(()=>'')).slice(0,180);
+    throw new Error(`Gemini API 錯誤（HTTP ${res.status}）${errTxt ? '：'+errTxt : ''}`);
+  }
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+async function callOllama(prompt, cfg){
+  const base = (cfg.ollamaUrl || 'http://localhost:11434').trim().replace(/\/+$/,'');
+  const model = (cfg.ollamaModel || 'gemma4:e4b').trim();
+  const res = await fetch(`${base}/api/chat`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model,
+      stream:false,
+      format:'json',
+      options:{temperature:0},
+      messages:[{role:'user', content:prompt}]
+    })
+  });
+  if (!res.ok) throw new Error(`Ollama 回應錯誤（HTTP ${res.status}）`);
+  const data = await res.json();
+  return data?.message?.content || '';
+}
+
+async function callClaudeApi(prompt, cfg){
+  const key = cfg.claudeKey.trim();
+  const model = (cfg.claudeModel || '').trim();
+  if (!key) throw new Error('尚未填入 Anthropic API Key');
+  if (!model) throw new Error('尚未填入 Claude 模型代號');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key':key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model,
+      max_tokens:1024,
+      temperature:0,
+      messages:[{role:'user', content:prompt}]
+    })
+  });
+  if (!res.ok) {
+    const errTxt = (await res.text().catch(()=>'')).slice(0,180);
+    throw new Error(`Claude API 錯誤（HTTP ${res.status}）${errTxt ? '：'+errTxt : ''}`);
+  }
+  const data = await res.json();
+  return data?.content?.[0]?.text || '';
+}
+
+function activeModeLabel(){
+  if (AI_CFG.provider === 'gemini' && AI_CFG.geminiKey.trim()) return `Gemini API（${AI_CFG.geminiModel||'gemini-3.8-flash'}）`;
+  if (AI_CFG.provider === 'ollama') return `Ollama 本地（${AI_CFG.ollamaModel||'gemma4:e4b'}）`;
+  if (AI_CFG.provider === 'claude' && AI_CFG.claudeKey.trim() && AI_CFG.claudeModel.trim()) return `Claude API（${AI_CFG.claudeModel}）`;
+  if (AI_CFG.provider === 'keyword') return '離線規則比對';
+  if (SAMPLE) return 'Claude AI 整理（內建環境）';
+  return '離線規則比對（可選填 AI API）';
+}
 
 /* ---------- 狀態 ---------- */
 let S = null;
-const fresh = () => ({obs:{}, unk:[], log:[], init:[], text:'', phase:'start', cur:null, found:{}, method:'', stopWhy:''});
+const fresh = () => ({obs:{}, unk:[], log:[], init:[], text:'', phase:'start', cur:null, curIg:0, found:{}, method:'', warnMsg:'', stopWhy:'', res:null});
 S = fresh();
 let REC = [];
 try { REC = JSON.parse(localStorage.getItem('triage-records-v1')||'[]'); } catch(e) { REC = []; }
 const saveRec = () => { try { localStorage.setItem('triage-records-v1', JSON.stringify(REC)); } catch(e) {} };
-let sel = REC.length ? REC[REC.length-1].id : null;
+let sel = REC.length ? (REC[REC.length-1].record_id || REC[REC.length-1].id) : null;
 
 const $ = id => document.getElementById(id);
 
@@ -308,15 +496,119 @@ function drawBars(){
   $('bars').innerHTML = C.map((c,i)=>`<div class="bar${i===top&&b[i]>=0.3?' top':''}"><div class="lab"><span>${c.n}</span><b>${pct(b[i])}%</b></div><div class="track"><div class="fill" style="width:${(b[i]*100).toFixed(1)}%"></div></div></div>`).join('');
 }
 
+function renderAiCfgHtml(){
+  const p = AI_CFG.provider;
+  const isAi = (p==='auto' && !!SAMPLE) || (p==='gemini' && !!AI_CFG.geminiKey.trim()) || p==='ollama' || (p==='claude' && !!AI_CFG.claudeKey.trim() && !!AI_CFG.claudeModel.trim());
+  return `<details class="ai-cfg" id="ai-cfg-box">
+    <summary>進階：AI 特徵擷取設定 <span class="pill${isAi?' on':''}" id="ai-mode-pill">${esc(activeModeLabel())}</span></summary>
+    <div class="small" style="margin-top:6px">在 Claude 預覽環境中會自動呼叫內建 AI；在 GitHub Pages 等靜態網頁上，預設使用強化離線規則比對。若想於展示時啟用與論文實驗一相同模式的 AI 特徵擷取，可在此選擇 Gemini API、本機 Ollama 或 Anthropic API（金鑰僅保留在你的瀏覽器，不會寫入網站程式）。</div>
+    <div class="ai-grid">
+      <div class="f full"><label for="cfg-provider" class="small" style="font-weight:700">整理引擎</label>
+        <select id="cfg-provider">
+          <option value="auto"${p==='auto'?' selected':''}>自動（有 Claude 內建環境用 AI，否則離線規則比對）</option>
+          <option value="gemini"${p==='gemini'?' selected':''}>Gemini API（對應論文實驗一雲端模型）</option>
+          <option value="ollama"${p==='ollama'?' selected':''}>Ollama 本地模型（對應論文本地隱私模式）</option>
+          <option value="claude"${p==='claude'?' selected':''}>Anthropic Claude API（瀏覽器直連）</option>
+          <option value="keyword"${p==='keyword'?' selected':''}>僅用離線規則比對</option>
+        </select>
+      </div>
+      <div class="f" data-prov="gemini"><label for="cfg-gkey" class="small" style="font-weight:700">Gemini API Key</label><input id="cfg-gkey" type="password" autocomplete="off" placeholder="貼上你的 Gemini API Key" value="${esc(AI_CFG.geminiKey)}"></div>
+      <div class="f" data-prov="gemini"><label for="cfg-gmodel" class="small" style="font-weight:700">Gemini 模型代號</label><input id="cfg-gmodel" type="text" placeholder="gemini-3.8-flash" value="${esc(AI_CFG.geminiModel)}"><span class="small">預設依論文表 4-2；若帳號無此代號請改填可用模型。</span></div>
+      <div class="f" data-prov="ollama"><label for="cfg-ourl" class="small" style="font-weight:700">Ollama 位址</label><input id="cfg-ourl" type="text" placeholder="http://localhost:11434" value="${esc(AI_CFG.ollamaUrl)}"><span class="small">若自 GitHub Pages 呼叫本機，需設定 <span class="code">OLLAMA_ORIGINS</span> 允許跨來源存取。</span></div>
+      <div class="f" data-prov="ollama"><label for="cfg-omodel" class="small" style="font-weight:700">Ollama 模型名稱</label><input id="cfg-omodel" type="text" placeholder="gemma4:e4b" value="${esc(AI_CFG.ollamaModel)}"><span class="small">預設依論文表 4-2，可改為本機已下載模型。</span></div>
+      <div class="f" data-prov="claude"><label for="cfg-ckey" class="small" style="font-weight:700">Anthropic API Key</label><input id="cfg-ckey" type="password" autocomplete="off" placeholder="貼上你的 Anthropic API Key" value="${esc(AI_CFG.claudeKey)}"></div>
+      <div class="f" data-prov="claude"><label for="cfg-cmodel" class="small" style="font-weight:700">Claude 模型代號</label><input id="cfg-cmodel" type="text" placeholder="請填入帳號支援的 Claude 模型代號" value="${esc(AI_CFG.claudeModel)}"></div>
+      <div class="full"><label class="inline"><input type="checkbox" id="cfg-rem"${AI_CFG.remember?' checked':''}>記住設定與金鑰於此瀏覽器（未勾選時關閉分頁即清除）</label></div>
+    </div>
+    <div class="row">
+      <button type="button" class="pri" id="cfg-save">套用設定</button>
+      <button type="button" id="cfg-test">測試連線</button>
+      <button type="button" id="cfg-clear">清除已存金鑰</button>
+      <span class="small" id="cfg-msg" aria-live="polite"></span>
+    </div>
+  </details>`;
+}
+
+function bindAiCfg(){
+  const syncProv = () => {
+    const v = $('cfg-provider').value;
+    document.querySelectorAll('[data-prov]').forEach(el => { el.hidden = el.dataset.prov !== v; });
+  };
+  const readForm = () => ({
+    provider:$('cfg-provider').value,
+    geminiKey:$('cfg-gkey').value.trim(),
+    geminiModel:$('cfg-gmodel').value.trim() || 'gemini-3.8-flash',
+    ollamaUrl:$('cfg-ourl').value.trim() || 'http://localhost:11434',
+    ollamaModel:$('cfg-omodel').value.trim() || 'gemma4:e4b',
+    claudeKey:$('cfg-ckey').value.trim(),
+    claudeModel:$('cfg-cmodel').value.trim(),
+    remember:$('cfg-rem').checked
+  });
+  $('cfg-provider').onchange = syncProv;
+  syncProv();
+  $('cfg-save').onclick = () => {
+    AI_CFG = readForm();
+    saveCfg(AI_CFG);
+    $('ai-mode-pill').textContent = activeModeLabel();
+    const isAi = AI_CFG.provider==='ollama' || (AI_CFG.provider==='gemini' && AI_CFG.geminiKey) || (AI_CFG.provider==='claude' && AI_CFG.claudeKey && AI_CFG.claudeModel) || (AI_CFG.provider==='auto' && SAMPLE);
+    $('ai-mode-pill').classList.toggle('on', !!isAi);
+    $('cfg-msg').textContent = '已套用設定。';
+  };
+  $('cfg-clear').onclick = () => {
+    AI_CFG = clearCfgKeys();
+    $('cfg-provider').value = 'auto'; $('cfg-gkey').value = ''; $('cfg-gmodel').value = 'gemini-3.8-flash';
+    $('cfg-ourl').value = 'http://localhost:11434'; $('cfg-omodel').value = 'gemma4:e4b';
+    $('cfg-ckey').value = ''; $('cfg-cmodel').value = ''; $('cfg-rem').checked = false;
+    syncProv();
+    $('ai-mode-pill').textContent = activeModeLabel();
+    $('ai-mode-pill').classList.toggle('on', !!SAMPLE);
+    $('cfg-msg').textContent = '已清除金鑰並回復預設。';
+  };
+  $('cfg-test').onclick = async () => {
+    AI_CFG = readForm(); saveCfg(AI_CFG);
+    const msg = $('cfg-msg'); msg.textContent = '測試連線中……';
+    const sampleTxt = '我在交友軟體認識網友，他說可以帶我投資虛擬貨幣。';
+    const prompt = buildPrompt(sampleTxt);
+    try {
+      let raw = '';
+      if (AI_CFG.provider === 'gemini') raw = await callGemini(prompt, AI_CFG);
+      else if (AI_CFG.provider === 'ollama') raw = await callOllama(prompt, AI_CFG);
+      else if (AI_CFG.provider === 'claude') raw = await callClaudeApi(prompt, AI_CFG);
+      else if (AI_CFG.provider === 'auto' && SAMPLE) {
+        const r = await SAMPLE.json(prompt, {modelTier:'quick'});
+        raw = JSON.stringify(r);
+      } else {
+        msg.textContent = '目前為離線規則比對模式，無需測試連線。';
+        return;
+      }
+      const parsed = parseAiJson(raw, sampleTxt);
+      if (parsed) msg.textContent = `連線成功！測試擷取特徵：${Object.keys(parsed).join('、') || '（無）'}`;
+      else msg.textContent = '已連線，但回傳格式不是預期 JSON。';
+    } catch(err) {
+      msg.textContent = `連線失敗：${err.message || err}`;
+    }
+    $('ai-mode-pill').textContent = activeModeLabel();
+  };
+}
+
 function stageStart(){
   $('stage').innerHTML = `<span class="badge">第 1 步</span><h2>發生了什麼事？</h2>
   <div class="small">請用自己的話說說看：怎麼認識對方、對方說了什麼、要你做什麼。想到什麼寫什麼，不完整也沒關係。</div>
   <textarea id="free" class="big" style="margin-top:14px" placeholder="例如：我在交友軟體認識一個網友，他說可以帶我投資……"></textarea>
   <div class="row"><button class="pri" id="go">下一步</button><span class="small" id="busy" aria-live="polite"></span></div>
-  <div class="note">你的描述會交給 AI 整理成幾個重點，再請你確認。請不要寫真實姓名、帳號、電話等個人資料。</div>
+  <div class="note">系統會先將你的描述整理成幾個重點，再請你逐項確認（未設定 AI API 時，於 GitHub Pages 等獨立網頁環境會使用離線規則比對）。請不要寫真實姓名、帳號、電話等個人資料。</div>
+  ${renderAiCfgHtml()}
   <div class="small" style="margin-top:18px;font-weight:700">沒有頭緒？點一個範例（虛構）帶入：</div>
   <div class="eg">${EXAMPLES.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('')}</div>`;
   document.querySelectorAll('.eg button').forEach(b=>b.onclick=()=>{ $('free').value = EXAMPLES[+b.dataset.i]; $('free').focus(); });
+  bindAiCfg();
+  sampleReady.then(() => {
+    const pill = $('ai-mode-pill');
+    if (pill) {
+      pill.textContent = activeModeLabel();
+      if (SAMPLE && AI_CFG.provider === 'auto') pill.classList.add('on');
+    }
+  });
   $('go').onclick = understand;
   drawBars();
 }
@@ -324,45 +616,93 @@ function stageStart(){
 function byKeyword(text){
   const out = {};
   const cut = /[，。！？,.!?；;\n]/;
-  for (const [f,re] of Object.entries(KW)) { const m = text.match(re); if (!m) continue;
-    let i = m.index; while (i > 0 && !cut.test(text[i-1])) i--;
-    let j = m.index + m[0].length; while (j < text.length && !cut.test(text[j])) j++;
-    out[f] = text.slice(i, j).trim().slice(0, 40); }
+  const clauses = text.split(cut);
+  let pos = 0;
+  for (const raw of clauses) {
+    const seg = raw.trim();
+    const startIdx = pos;
+    pos += raw.length + 1;
+    if (!seg) continue;
+    for (const [f, rule] of Object.entries(KW)) {
+      if (f in out) continue;
+      const re = new RegExp(rule.re.source, rule.re.flags.replace('g','') + 'g');
+      let m;
+      while ((m = re.exec(seg)) !== null) {
+        const before = seg.slice(0, m.index);
+        if (rule.blockBefore && rule.blockBefore.test(before)) continue;
+        if (rule.neg) {
+          const tail = before.slice(-10);
+          const negM = tail.match(NEG_RE);
+          if (negM) {
+            const between = tail.slice(negM.index + negM[0].length - 6);
+            if (!CONTRAST_RE.test(before.slice(Math.max(0, before.length - 6)))) continue;
+          }
+        }
+        out[f] = seg.slice(0, 40);
+        break;
+      }
+    }
+  }
   return out;
 }
-
-let SAMPLE;
-const sampleReady = (async () => { try { SAMPLE = await window.claude?.use?.('sample'); } catch(e) { SAMPLE = null; } })();
 
 async function understand(){
   const text = $('free').value.trim();
   if (!text) { $('busy').textContent = '請先寫幾句話，或點一個範例。'; return; }
   $('go').disabled = true; $('busy').textContent = '整理中……';
-  let found = null, method = '關鍵字比對';
-  await Promise.race([sampleReady, new Promise(r=>setTimeout(r,3000))]);
-  if (SAMPLE) {
-    const prompt = '你是詐騙案件受理的整理助手。下面是一位民眾用自己的話描述的遭遇。請依照特徵定義，判斷描述中「明確提到」哪些特徵；沒有提到或無法確定的不要列。\n'
-      + '只回覆一個 JSON 物件：鍵是特徵代號，值是描述中支持該特徵的一小段原文（照抄，30 字以內）。例如 {"S03":"在交友軟體認識一個網友","S05":"他說可以帶我投資"}。都沒有就回覆 {}。\n\n# 特徵定義\n'
-      + Object.keys(DEF).map(f=>`${f}：${DEF[f]}`).join('\n') + '\n\n# 民眾描述\n<<<\n' + text.slice(0,3000) + '\n>>>';
-    try {
-      const r = await SAMPLE.json(prompt, {modelTier:'quick'});
-      if (r && typeof r === 'object' && !Array.isArray(r)) { found = {}; for (const [k,v] of Object.entries(r)) if (k in DEF) found[k] = String(v).slice(0,60); method = 'AI 整理'; }
-    } catch(e) { found = null; }
+  let found = null, method = '離線規則比對', warnMsg = '';
+  const prompt = buildPrompt(text);
+  const prov = AI_CFG.provider;
+
+  try {
+    if (prov === 'gemini') {
+      const raw = await callGemini(prompt, AI_CFG);
+      found = parseAiJson(raw, text);
+      if (found) method = `AI 整理（Gemini：${AI_CFG.geminiModel||'gemini-3.8-flash'}）`;
+      else warnMsg = 'Gemini 回傳格式無法解析為特徵 JSON，已自動改用離線規則比對。';
+    } else if (prov === 'ollama') {
+      const raw = await callOllama(prompt, AI_CFG);
+      found = parseAiJson(raw, text);
+      if (found) method = `AI 整理（Ollama 本地：${AI_CFG.ollamaModel||'gemma4:e4b'}）`;
+      else warnMsg = 'Ollama 回傳格式無法解析為特徵 JSON，已自動改用離線規則比對。';
+    } else if (prov === 'claude') {
+      const raw = await callClaudeApi(prompt, AI_CFG);
+      found = parseAiJson(raw, text);
+      if (found) method = `AI 整理（Claude API：${AI_CFG.claudeModel}）`;
+      else warnMsg = 'Claude API 回傳格式無法解析為特徵 JSON，已自動改用離線規則比對。';
+    } else if (prov === 'auto') {
+      await Promise.race([sampleReady, new Promise(r=>setTimeout(r,3000))]);
+      if (SAMPLE) {
+        const r = await SAMPLE.json(prompt, {modelTier:'quick'});
+        if (r && typeof r === 'object' && !Array.isArray(r)) {
+          found = parseAiJson(JSON.stringify(r), text);
+          if (found) method = 'AI 整理（Claude 內建環境）';
+        }
+      }
+    }
+  } catch(e) {
+    found = null;
+    warnMsg = `無法呼叫 AI 服務（${e.message || e}），已自動改用離線規則比對。`;
   }
+
   if (!found) found = byKeyword(text);
-  S = fresh(); S.text = text; S.found = found; S.method = method;
+  S = fresh(); S.text = text; S.found = found; S.method = method; S.warnMsg = warnMsg;
   stageConfirm();
 }
 
 function stageConfirm(){
   const f1 = Object.keys(S.found).filter(f=>f in Q), f2 = Object.keys(S.found).filter(f=>f in LATE);
+  const lateSelf = f => LATE[f].replace(/^要求你/,'對方要求我').replace(/^你自己/,'我自己').replace(/^想把錢/,'我想把錢');
   const item = (f,label,on) => `<label><input type="checkbox" value="${f}"${on?' checked':''}><span>${label}${S.found[f]?`<span class="ev">你提到：「${esc(S.found[f])}」</span>`:''}</span></label>`;
-  const rest = FRONT.filter(f=>!f1.includes(f));
+  const restFront = FRONT.filter(f=>!f1.includes(f));
+  const restLate = Object.keys(LATE).filter(f=>!f2.includes(f));
   $('stage').innerHTML = `<span class="badge">第 2 步</span><h2>${f1.length+f2.length?'我從你的描述看到這些情況':'我還看不出具體的情況'}</h2>
-  <div class="small">${f1.length+f2.length?'不對的請取消勾選；還有其他符合的，可以在下面補勾。':'沒關係，下面有符合的可以先勾；都沒有就直接按「開始釐清」，我會一題一題問你。'}（整理方式：${S.method}）</div>
+  <div class="small">${f1.length+f2.length?'不對的請取消勾選；還有其他符合的，可以在下面補勾。':'沒關係，下面有符合的可以先勾；都沒有就直接按「開始釐清」，我會一題一題問你。'}（整理方式：${esc(S.method)}）</div>
+  ${S.warnMsg?`<div class="warn">${esc(S.warnMsg)}</div>`:''}
   ${f1.length?`<div class="checks found">${f1.map(f=>item(f,Q[f][1],true)).join('')}</div>`:''}
-  ${f2.length?`<div class="grp">已經發生的事</div><div class="checks found">${f2.map(f=>item(f,LATE[f].replace(/^要求你/,'對方要求我').replace(/^你自己/,'我自己').replace(/^想把錢/,'我想把錢'),true)).join('')}</div>`:''}
-  <details${f1.length?'':' open'}><summary>還有這些情況嗎？（選填）</summary><div class="checks">${rest.map(f=>item(f,Q[f][1],false)).join('')}</div></details>
+  ${f2.length?`<div class="grp">已經發生的事</div><div class="checks found">${f2.map(f=>item(f,lateSelf(f),true)).join('')}</div>`:''}
+  <details${f1.length?'':' open'}><summary>還有這些情況嗎？（選填）</summary><div class="checks">${restFront.map(f=>item(f,Q[f][1],false)).join('')}</div></details>
+  <details><summary>已經發生的交付或結果（若已有發生可補勾，選填）</summary><div class="small">系統不會主動追問這些後段事件；只有確定已經發生時才需勾選。</div><div class="checks">${restLate.map(f=>item(f,lateSelf(f),false)).join('')}</div></details>
   <div class="row"><button class="pri" id="go">對，開始釐清</button><button id="back">重新描述</button></div>`;
   const picked = () => [...document.querySelectorAll('#stage input:checked')].map(x=>x.value);
   const upd = () => { S.obs = {}; picked().forEach(f=>S.obs[f]=1); drawBars(); };
@@ -383,10 +723,10 @@ function nextQ(){
   if (Math.max(...b) >= TAU || !rest.length) return showResult();
   const sc = rest.map(f=>[f, ig(S.obs,f)]).sort((x,y)=>y[1]-x[1]);
   if (sc[0][1] < EPS) { S.stopWhy = '剩下的題目對判斷幫助都不大'; return showResult(); }
-  S.cur = sc[0][0];
+  S.cur = sc[0][0]; S.curIg = sc[0][1];
   let pr = [order(b)[0], order(b)[1]], gap = -1;
   for (let i=0;i<C.length;i++) for (let j=i+1;j<C.length;j++) { const g = Math.sqrt(b[i]*b[j])*Math.abs(T[S.cur][i]-T[S.cur][j]); if (g>gap) { gap = g; pr = T[S.cur][i]>=T[S.cur][j]?[i,j]:[j,i]; } }
-  const why = `為什麼問這題：可以幫忙分辨「${C[pr[0]].s}」和「${C[pr[1]].s}」。同類已報案案件中，${C[pr[0]].s}約 ${pct(T[S.cur][pr[0]])}% 有這個情況，${C[pr[1]].s}約 ${pct(T[S.cur][pr[1]])}%。`;
+  const why = `為什麼問這題：可以幫忙分辨「${C[pr[0]].s}」和「${C[pr[1]].s}」。同類已報案案件中，${C[pr[0]].s}約 ${pct(T[S.cur][pr[0]])}% 有這個情況，${C[pr[1]].s}約 ${pct(T[S.cur][pr[1]])}%（預期資訊增益約 ${S.curIg.toFixed(3)} bit）。`;
   const n = S.log.length + 1;
   $('stage').innerHTML = `<span class="badge">第 3 步・第 ${n} 題</span>
   <div class="q">${Q[S.cur][0]}</div>
@@ -406,9 +746,9 @@ function histHtml(){
 }
 
 function answer(a){
-  const f = S.cur;
-  if (a==='u') { S.unk.push(f); S.log.push({f, a:'不確定'}); }
-  else { S.obs[f] = +a; S.log.push({f, a: a==='1'?'是':'否'}); }
+  const f = S.cur, turn = S.log.length + 1;
+  if (a==='u') { S.unk.push(f); S.log.push({f, a:'不確定', answer:null, turn}); }
+  else { S.obs[f] = +a; S.log.push({f, a: a==='1'?'是':'否', answer: a==='1', turn}); }
   nextQ();
 }
 
@@ -416,8 +756,14 @@ function analyse(){
   const b = post(S.obs), o = order(b), c1 = o[0], c2 = o[1];
   const yes = Object.values(S.obs).filter(v=>v===1).length;
   const state = yes===0 ? 3 : (b[c1]>=TAU ? 1 : 2);
-  const sup = Object.entries(S.obs).map(([f,v])=>{const p1=v?T[f][c1]:1-T[f][c1], p2=v?T[f][c2]:1-T[f][c2]; return {f,v,p1,p2,l:Math.log(p1/p2)};}).filter(x=>x.l>0).sort((a,c)=>c.l-a.l).slice(0,3);
-  const risk = Object.keys(LATE).map(f=>({f,p:b.reduce((s,x,i)=>s+x*T[f][i],0)})).sort((a,c)=>c.p-a.p).slice(0,3);
+  const sup = Object.entries(S.obs)
+    .map(([f,v])=>{ const p1=v?T[f][c1]:1-T[f][c1], p2=v?T[f][c2]:1-T[f][c2]; return {f,v,p1,p2,l:Math.log(p1/p2)}; })
+    .filter(x=>x.l>0).sort((a,c)=>c.l-a.l).slice(0,3);
+  /* 依論文式(3-8)：僅針對尚未得知之後段特徵 Fback \ O 計算風險提示 */
+  const risk = Object.keys(LATE)
+    .filter(f=>!(f in S.obs))
+    .map(f=>({f,p:b.reduce((s,x,i)=>s+x*T[f][i],0)}))
+    .sort((a,c)=>c.p-a.p).slice(0,3);
   return {b,o,c1,c2,state,sup,risk,yes};
 }
 
@@ -433,8 +779,10 @@ function showResult(){
   if (state===1) { head = `你的情況最接近：${C[c1].n}`; body = clsBlock(c1); }
   else if (state===2) { head = `可能是${C[c1].s}或${C[c2].s}`; body = `<p>目前兩類的機率分別是 ${pct(b[c1])}% 與 ${pct(b[c2])}%，還無法確定是哪一類，兩類的建議都列在下面。</p>` + clsBlock(c1) + clsBlock(c2); }
   else { head = '看不出與常見的 7 類詐騙相符'; body = `<div class="callout"><b>這不代表不是詐騙。</b>系統只學過 7 類已報案的詐騙；你的回答沒有出現這 7 類常見的特徵。如果有人要你匯款、交付財物，或提供帳戶、密碼、驗證碼，請先撥 165 查證。</div>`; }
-  const supHtml = sup.length ? `<h3>判定依據</h3><ul>${sup.map(x=>`<li>你回答「${x.v?'是':'否'}」：${Q[x.f]?Q[x.f][1]:x.f}。<span class="small">在${C[c1].s}案件中${x.v?'出現':'未出現'}的比例約 ${pct(x.p1)}%，在${C[c2].s}案件中約 ${pct(x.p2)}%。</span></li>`).join('')}</ul>` : '';
-  const riskHtml = state===3 ? '' : `<h3>同類案件接下來常見的情況</h3><div class="small">依同類已報案案件的比例估計，不代表一定會發生；遇到這些要求請立刻停下來。</div>${risk.map(r=>`<div class="risk"><div><div>${LATE[r.f]}</div><div class="track"><div class="fill" style="width:${(r.p*100).toFixed(1)}%"></div></div></div><b>${pct(r.p)}%</b></div>`).join('')}`;
+  const supHtml = sup.length ? `<h3>判定依據</h3><ul>${sup.map(x=>`<li>你回答「${x.v?'是':'否'}」：${Q[x.f]?Q[x.f][1]:LATE[x.f]}<span class="llr">LLR +${x.l.toFixed(2)}</span><br><span class="small">在${C[c1].s}案件中${x.v?'出現':'未出現'}的比例約 ${pct(x.p1)}%，在${C[c2].s}案件中約 ${pct(x.p2)}%。</span></li>`).join('')}</ul>` : '';
+  const riskHtml = state===3 ? '' : (risk.length
+    ? `<h3>同類案件接下來常見的情況</h3><div class="small">依同類已報案案件的比例估計（已排除你剛才確認發生的項目），不代表一定會發生；遇到這些要求請立刻停下來。</div>${risk.map(r=>`<div class="risk"><div><div>${LATE[r.f]}</div><div class="track"><div class="fill" style="width:${(r.p*100).toFixed(1)}%"></div></div></div><b>${pct(r.p)}%</b></div>`).join('')}`
+    : `<h3>同類案件接下來常見的情況</h3><div class="small">所有後段情境皆已由你確認發生，請立即停止任何付款或交付並聯繫 165 或派出所。</div>`);
   $('stage').innerHTML = `<div class="res"><span class="badge">第 4 步・結果（問了 ${S.log.length} 題${S.stopWhy?'；'+S.stopWhy:''}）</span><h2>${head}</h2>${supHtml}${riskHtml}<h3>處置建議</h3>${body}
   <h3>不論哪一類都請這樣做</h3><ul>${COMMON.map(t=>`<li>${t}</li>`).join('')}</ul>
   <h3>接下來你想怎麼做？</h3>
@@ -457,7 +805,7 @@ function stageDone(){
 function stageReport(){
   const pre = {how:new Set(), now:new Set()};
   for (const [f,[k,v]] of Object.entries(PRE)) if (S.obs[f]===1) pre[k].add(v);
-  const paidPre = ['S17','S18','S19'].some(f=>S.obs[f]===1);
+  const paidPre = ['S16','S17','S18','S19'].some(f=>S.obs[f]===1);
   const field = r => `<fieldset class="rq" data-id="${r.id}"${r.paid?' data-paid="1"':''} style="border:0;padding:0;margin-inline:0"><b>${r.q}</b><div class="opts">${r.o.map(o=>`<label><input type="${r.t}" name="${r.id}" value="${o}"${(pre[r.id]&&pre[r.id].has(o))||(r.id==='paid'&&paidPre&&o==='已經有')?' checked':''}><span>${o}</span></label>`).join('')}</div></fieldset>`;
   $('stage').innerHTML = `<div class="res"><span class="badge">報案前資料</span><h2>先幫分析人員了解案情</h2>
   <div class="small">這裡<b>不會</b>問你的姓名、電話、身分證或帳號。每題都可以跳過；你剛才提過的情況已先幫你勾好。</div>
@@ -483,55 +831,170 @@ function submitReport(){
   $('see').onclick = () => { location.hash = 'intake'; }; $('restart').onclick = reset;
 }
 
+/* 寫入與論文 3.3.5 / 4.6 節一致的結構化 JSON 紀錄 */
 function send(report, urgent){
   const R = S.res, now = new Date();
-  const two = n => String(n).padStart(2,'0');
-  const stamp = `${now.getFullYear()-1911}/${two(now.getMonth()+1)}/${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`;
-  const rec = { id:'R'+now.getTime(), time:stamp, init:S.init.slice(), text:S.text, method:S.method, found:S.found, log:S.log.slice(),
-    state:R.state, top:R.o.slice(0,3).map(i=>({n:C[i].n,p:R.b[i]})), sup:R.sup.map(x=>({f:x.f,v:x.v})),
-    risk:R.risk.map(r=>({f:r.f,p:r.p})), theta:'出現率表_凍結_v1（SHA-256 12514780…）', report, urgent,
-    edit:{judge:'', status:'待處理', pri: urgent?'高（可能可攔阻）':'一般', note:''} };
-  REC.push(rec); sel = rec.id; saveRec(); return rec.id;
+  const rid = 'R' + now.getTime();
+  const observations = [
+    ...S.init.map(f => ({
+      slot:f,
+      question:Q[f] ? Q[f][0] : LATE_Q[f],
+      answer:true,
+      source:'initial',
+      turn:0
+    })),
+    ...S.log.map((x, idx) => ({
+      slot:x.f,
+      question:Q[x.f][0],
+      answer:(typeof x.answer === 'boolean' || x.answer === null) ? x.answer : (x.a==='是'?true:(x.a==='否'?false:null)),
+      source:'asked',
+      turn:x.turn || (idx+1)
+    }))
+  ];
+  const top3 = R.o.slice(0,3).map(i=>[C[i].n, +R.b[i].toFixed(3)]);
+  const rec = {
+    record_id: rid,
+    created_at: isoLocal(now),
+    display_time: rocStamp(now),
+    initial_statement: S.text,
+    observations,
+    result: {
+      state: R.state,
+      predicted_type: R.state===3 ? null : C[R.c1].n,
+      posterior: R.state===3 ? null : +R.b[R.c1].toFixed(3),
+      top3,
+      support: R.sup.map(x=>({slot:x.f, answer:!!x.v, llr:+x.l.toFixed(2)}))
+    },
+    risk_hints: R.state===3 ? [] : R.risk.map(r=>({slot:r.f, p:+r.p.toFixed(3)})),
+    advice: ADVICE_SHORT,
+    model: {
+      prevalence_table: THETA_NAME,
+      sha256: THETA_SHA256,
+      tau: TAU,
+      eps_ig: EPS,
+      k_max: FRONT.length,
+      extraction_method: S.method
+    },
+    pre_report: report,
+    urgent,
+    analyst_review: {
+      judge:'',
+      status:'待處理',
+      priority: urgent ? '高（可能可攔阻）' : '一般',
+      note:''
+    }
+  };
+  REC.push(rec); sel = rec.record_id; saveRec(); return rec.record_id;
+}
+
+/* 相容舊版 localStorage 紀錄格式 */
+function normalizeRec(r){
+  if (r.record_id && r.result && r.observations) return r;
+  return {
+    record_id: r.id || 'legacy',
+    created_at: r.time || '',
+    display_time: r.time || '',
+    initial_statement: r.text || '',
+    observations: [
+      ...(r.init||[]).map(f=>({slot:f, question:Q[f]?Q[f][0]:(LATE_Q[f]||f), answer:true, source:'initial', turn:0})),
+      ...(r.log||[]).map((x,i)=>({slot:x.f, question:Q[x.f]?Q[x.f][0]:x.f, answer:x.a==='是'?true:(x.a==='否'?false:null), source:'asked', turn:i+1}))
+    ],
+    result: {
+      state: r.state || 2,
+      predicted_type: r.state===3 ? null : (r.top?.[0]?.n || null),
+      posterior: r.state===3 ? null : (r.top?.[0]?.p ?? null),
+      top3: (r.top||[]).map(t=>[t.n, +(t.p||0).toFixed(3)]),
+      support: (r.sup||[]).map(x=>({slot:x.f, answer:!!x.v, llr:x.llr??null}))
+    },
+    risk_hints: (r.risk||[]).map(x=>({slot:x.f, p:+(x.p||0).toFixed(3)})),
+    advice: ADVICE_SHORT,
+    model: {prevalence_table: THETA_NAME, sha256: THETA_SHA256, tau: TAU, eps_ig: EPS, k_max: FRONT.length, extraction_method: r.method||'—'},
+    pre_report: r.report || null,
+    urgent: !!r.urgent,
+    analyst_review: {
+      judge: r.edit?.judge || '',
+      status: r.edit?.status || '待處理',
+      priority: r.edit?.pri || (r.urgent?'高（可能可攔阻）':'一般'),
+      note: r.edit?.note || ''
+    }
+  };
 }
 
 function reset(){ S = fresh(); stageStart(); }
 
-/* ---------- 受理端 ---------- */
+/* ---------- 分析人員端 ---------- */
 function intake(){
   const box = $('intake');
-  if (!REC.length) { box.innerHTML = `<div class="panel empty"><h2 style="font-size:26px;font-weight:900">還沒有紀錄</h2><p>民眾在結果頁按「我想報案」並送出後，紀錄會出現在這裡。</p><div class="row" style="justify-content:center"><button class="pri" id="tocit">到民眾端</button></div></div>`; $('tocit').onclick = () => { location.hash = 'citizen'; }; return; }
-  const r = REC.find(x=>x.id===sel) || REC[REC.length-1]; sel = r.id;
-  const stateTxt = {1:'明確（≥ 90%）',2:'兩類之間（< 90%）',3:'看不出與 7 類相符'}[r.state];
+  if (!REC.length) {
+    box.innerHTML = `<div class="panel empty"><h2 style="font-size:26px;font-weight:900">還沒有紀錄</h2><p>民眾在結果頁按「我想報案」並送出後，紀錄會出現在這裡。</p><div class="row" style="justify-content:center"><button class="pri" id="tocit">到民眾端</button></div></div>`;
+    $('tocit').onclick = () => { location.hash = 'citizen'; };
+    return;
+  }
+  const list = REC.map(normalizeRec);
+  const idx = Math.max(0, list.findIndex(x=>x.record_id===sel));
+  const r = list[idx]; sel = r.record_id;
+  const orig = REC[idx];
+  const stateTxt = {1:'明確（≥ 90%）',2:'兩類之間（< 90%）',3:'看不出與 7 類相符'}[r.result.state] || '—';
+  const initObs = r.observations.filter(o=>o.source==='initial');
+  const askedObs = r.observations.filter(o=>o.source==='asked');
+  const ansTxt = a => a===true?'是':(a===false?'否':'不確定');
+  const topTxt = (r.result.top3||[]).map(([n,p])=>`${esc(n)} ${pct(p)}%`).join('、');
+  const supTxt = (r.result.support||[]).length
+    ? r.result.support.map(x=>`${esc(x.slot)}＝${x.answer?'是':'否'}${x.llr!=null?`（LLR +${Number(x.llr).toFixed(2)}）`:''}`).join('、')
+    : '（無）';
+  const riskTxt = r.result.state===3 ? '（不適用）' : ((r.risk_hints||[]).length
+    ? r.risk_hints.map(x=>`${esc(LATE[x.slot]||x.slot)} ${pct(x.p)}%`).join('；')
+    : '（無未發生之後段項目）');
   box.innerHTML = `<div class="panel">
-  <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="font-size:clamp(22px,3vw,30px);font-weight:900">案件 ${esc(r.id)}</h2>
-  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><span class="small">切換紀錄</span><select id="pick">${REC.map(x=>`<option value="${esc(x.id)}"${x.id===r.id?' selected':''}>${esc(x.time)}｜${esc(x.top[0].n)}${x.urgent?'｜優先':''}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-top:0;justify-content:space-between"><h2 style="font-size:clamp(22px,3vw,30px);font-weight:900">案件 ${esc(r.record_id)}</h2>
+  <label class="f" style="flex-direction:row;align-items:center;gap:8px"><span class="small">切換紀錄</span><select id="pick">${list.map(x=>`<option value="${esc(x.record_id)}"${x.record_id===r.record_id?' selected':''}>${esc(x.display_time||x.created_at)}｜${esc(x.result.top3?.[0]?.[0]||'—')}${x.urgent?'｜優先':''}</option>`).join('')}</select></label></div>
   ${r.urgent?'<div class="urgent">優先：民眾 3 天內有付款或交付，可能可攔阻，請盡速聯繫。</div>':''}
   <div class="small">上半部由民眾端自動帶入；有「分析人員填寫」標記的欄位由分析人員補填。展示用，請勿輸入真實個資。</div>
   <div class="form" style="margin-top:16px">
-    <div class="f"><span>民眾完成問答時間</span><div class="v">${esc(r.time)}</div></div>
-    <div class="f"><span>系統判定</span><div class="v">${esc(stateTxt)}<br>${r.top.map(t=>`${esc(t.n)} ${pct(t.p)}%`).join('、')}</div></div>
-    <div class="f full"><span>民眾自述（原文）</span><div class="v">${r.text?esc(r.text):'（未填寫）'}</div></div>
-    <div class="f full"><span>民眾確認的初始情況（整理方式：${esc(r.method||'—')}）</span><div class="v">${r.init.length?r.init.map(f=>esc(f)+' '+esc(Q[f]?Q[f][1]:LATE[f])).join('；'):'（無）'}</div></div>
-    <div class="f full"><span>問答紀錄</span><table class="stack"><thead><tr><th>#</th><th>特徵</th><th>題目</th><th>回答</th></tr></thead><tbody>${r.log.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.f)}</td><td>${esc(Q[x.f][0])}</td><td><b>${esc(x.a)}</b></td></tr>`).join('') || '<tr><td colspan="4">（未追問，初始情況即達判定門檻）</td></tr>'}</tbody></table></div>
-    <div class="f"><span>判定依據（支持特徵）</span><div class="v">${r.sup.length?r.sup.map(x=>`${esc(x.f)}＝${x.v?'是':'否'}`).join('、'):'（無）'}</div></div>
-    <div class="f"><span>後續風險提示</span><div class="v">${r.state===3?'（不適用）':r.risk.map(x=>`${esc(LATE[x.f])} ${pct(x.p)}%`).join('；')}</div></div>
-    <div class="f full"><span>出現率表版本</span><div class="v">${esc(r.theta)}</div></div>
+    <div class="f"><span>民眾完成問答時間</span><div class="v">${esc(r.display_time||r.created_at)}</div></div>
+    <div class="f"><span>系統判定</span><div class="v">${esc(stateTxt)}<br>${topTxt}</div></div>
+    <div class="f full"><span>民眾自述（原文）</span><div class="v">${r.initial_statement?esc(r.initial_statement):'（未填寫）'}</div></div>
+    <div class="f full"><span>民眾確認的初始情況（整理方式：${esc(r.model?.extraction_method||'—')}）</span><div class="v">${initObs.length?initObs.map(o=>esc(o.slot)+' '+esc(Q[o.slot]?Q[o.slot][1]:(LATE[o.slot]||o.slot))).join('；'):'（無）'}</div></div>
+    <div class="f full"><span>問答紀錄（主動追問）</span><table class="stack"><thead><tr><th>輪次</th><th>特徵</th><th>題目</th><th>回答</th></tr></thead><tbody>${askedObs.map(x=>`<tr><td data-l="輪次">${esc(x.turn)}</td><td data-l="特徵">${esc(x.slot)}</td><td data-l="題目">${esc(x.question)}</td><td data-l="回答"><b>${ansTxt(x.answer)}</b></td></tr>`).join('') || '<tr><td colspan="4">（未追問，初始情況即達判定門檻或無有效題目）</td></tr>'}</tbody></table></div>
+    <div class="f"><span>判定依據（支持特徵）</span><div class="v">${supTxt}</div></div>
+    <div class="f"><span>後續風險提示（未發生項目）</span><div class="v">${riskTxt}</div></div>
+    <div class="f full"><span>出現率表與參數版本</span><div class="v code">${esc(r.model?.prevalence_table||THETA_NAME)}｜SHA-256 ${esc(r.model?.sha256||THETA_SHA256)}｜τ=${esc(r.model?.tau??TAU)}｜ε=${esc(r.model?.eps_ig??EPS)}｜k_max=${esc(r.model?.k_max??FRONT.length)}</div></div>
   </div></div>
   <div class="panel"><h2 style="font-size:22px;font-weight:900">民眾填寫的報案前資料（不含個資）</h2>
-  ${r.report?`<table class="stack" style="margin-top:10px"><thead><tr><th>問題</th><th>民眾回答</th></tr></thead><tbody>${RQ.filter(q=>q.id in r.report).map(q=>{const v=r.report[q.id];const t=Array.isArray(v)?v.join('、'):v;return `<tr><td>${esc(q.q.replace(/（.*）/,''))}</td><td>${t?esc(t):'（未填）'}</td></tr>`;}).join('')}<tr><td>補充說明</td><td>${r.report.note?esc(r.report.note):'（未填）'}</td></tr></tbody></table>`:'<p class="small">（這筆紀錄沒有報案前資料）</p>'}</div>
+  ${r.pre_report?`<table class="stack" style="margin-top:10px"><thead><tr><th>問題</th><th>民眾回答</th></tr></thead><tbody>${RQ.filter(q=>q.id in r.pre_report).map(q=>{const v=r.pre_report[q.id];const t=Array.isArray(v)?v.join('、'):v;return `<tr><td data-l="問題">${esc(q.q.replace(/（.*）/,''))}</td><td data-l="回答">${t?esc(t):'（未填）'}</td></tr>`;}).join('')}<tr><td data-l="問題">補充說明</td><td data-l="回答">${r.pre_report.note?esc(r.pre_report.note):'（未填）'}</td></tr></tbody></table>`:'<p class="small">（這筆紀錄沒有報案前資料）</p>'}</div>
   <div class="panel"><div class="form">
     <label class="f edit"><span>分析人員判斷</span><select id="e-judge"><option value="">（請選擇）</option>${C.map(c=>`<option>${c.n}</option>`).join('')}<option>非詐騙</option><option>待查</option></select></label>
     <label class="f edit"><span>處理狀態</span><select id="e-status">${['待處理','已受理報案','已轉介','已結案'].map(s=>`<option>${s}</option>`).join('')}</select></label>
     <label class="f edit"><span>優先程度</span><select id="e-pri">${['高（可能可攔阻）','一般','低'].map(s=>`<option>${s}</option>`).join('')}</select></label>
     <label class="f edit full"><span>備註</span><textarea id="e-note"></textarea></label>
   </div>
-  <div class="row"><button class="pri" id="save">儲存</button><button id="copy">複製 JSON 紀錄</button><button id="clear">清除全部紀錄</button><span class="small" id="msg" aria-live="polite"></span></div></div>`;
-  const e = r.edit || {};
-  $('e-judge').value = e.judge||''; $('e-status').value = e.status||'待處理'; $('e-pri').value = e.pri||(r.urgent?'高（可能可攔阻）':'一般'); $('e-note').value = e.note||'';
+  <div class="row"><button class="pri" id="save">儲存</button><button id="copy">複製 JSON 紀錄</button><button id="download">下載 JSON 檔</button><button id="clear">清除全部紀錄</button><span class="small" id="msg" aria-live="polite"></span></div></div>`;
+  const rv = r.analyst_review || {};
+  $('e-judge').value = rv.judge||''; $('e-status').value = rv.status||'待處理'; $('e-pri').value = rv.priority||(r.urgent?'高（可能可攔阻）':'一般'); $('e-note').value = rv.note||'';
   $('pick').onchange = ev => { sel = ev.target.value; intake(); };
-  const collect = () => { r.edit = { judge:$('e-judge').value, status:$('e-status').value, pri:$('e-pri').value, note:$('e-note').value }; saveRec(); };
+  const collect = () => {
+    const rev = { judge:$('e-judge').value, status:$('e-status').value, priority:$('e-pri').value, note:$('e-note').value };
+    r.analyst_review = rev;
+    REC[idx] = r;
+    saveRec();
+    return r;
+  };
   $('save').onclick = () => { collect(); $('msg').textContent = '已儲存（只存在這個瀏覽器）。'; };
-  $('copy').onclick = async () => { collect(); try { await navigator.clipboard.writeText(JSON.stringify(r,null,2)); $('msg').textContent = '已複製到剪貼簿。'; } catch(err) { $('msg').textContent = '無法自動複製，請改用瀏覽器的複製功能。'; } };
+  $('copy').onclick = async () => {
+    const out = collect();
+    try { await navigator.clipboard.writeText(JSON.stringify(out,null,2)); $('msg').textContent = '已複製到剪貼簿。'; }
+    catch(err) { $('msg').textContent = '無法自動複製，請改用「下載 JSON 檔」。'; }
+  };
+  $('download').onclick = () => {
+    const out = collect();
+    const blob = new Blob([JSON.stringify(out,null,2)], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `${out.record_id}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    $('msg').textContent = `已下載 ${out.record_id}.json。`;
+  };
   let armed = false;
   $('clear').onclick = () => { if (!armed) { armed = true; $('clear').textContent = '再按一次確定清除'; return; } REC = []; sel = null; saveRec(); intake(); };
 }
