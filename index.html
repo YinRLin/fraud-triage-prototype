@@ -43,7 +43,7 @@ nav a{color:inherit;text-decoration:none;padding:12px 20px;border-radius:12px 12
 nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="wrap">
-  <div><h1>詐騙情境分診原型</h1><p>研究原型 v4（直入問答版）：依 165 公開案例統計逐題釐清，找出最接近的詐騙類型。非官方服務，結果僅供參考。</p></div>
+  <div><h1>詐騙情境分診原型</h1><p>研究原型 v4.1（直入問答版）：依 165 公開案例統計逐題釐清，找出最接近的詐騙類型。非官方服務，結果僅供參考。</p></div>
   <nav><a href="#citizen" id="t-citizen">民眾端</a><a href="#intake" id="t-intake">分析人員端</a></nav>
 </div></header>
 
@@ -159,14 +159,14 @@ th{font-size:13px;color:var(--mut)}
 </main>
 
 <style>footer{border-top:1px solid var(--line);padding:18px 0 30px}</style>
-<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 <span class="code">12514780…</span>）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。輸入敘述後會自動擷取特徵並直接進入動態追問（問是／否）；辨識出的項目會顯示於問答頁下方，若有誤判可點「×」取消並重算。在 Claude 環境中自動使用 AI 整理；於 GitHub Pages 預設使用離線規則比對（可於第 1 步進階設定選填 Gemini API Key、本機 Ollama 或 Claude API Key，金鑰僅存於瀏覽器）。展示用，請勿輸入真實個人資料。（版本：v4 / 2026-12-20）</div></footer>
+<footer><div class="wrap small">研究原型，非 165 或警察機關之官方服務。出現率表取自 165 打詐儀錶板公開案例 350 筆人工標註（出現率表_凍結_v1，SHA-256 <span class="code">12514780…</span>）。系統只學過 7 類已報案的詐騙，無法判斷「不是詐騙」。有任何疑慮，請撥 165 反詐騙諮詢專線，緊急時撥 110。輸入敘述後會自動擷取特徵並直接進入動態追問（問是／否）；辨識出的項目會顯示於問答頁下方，若有誤判可點「×」取消並重算。在 Claude 環境中自動使用 AI 整理；於 GitHub Pages 預設使用離線規則比對（可於第 1 步進階設定選填 Gemini API Key、本機 Ollama 或 Claude API Key，金鑰僅存於瀏覽器）。展示用，請勿輸入真實個人資料。（版本：v4.1 / 2026-12-20）</div></footer>
 
 <script>
 {
 /* ---------- 模型與資料（與論文第三章、附錄 B / G 一致） ---------- */
 const THETA_NAME = '出現率表_凍結_v1';
 const THETA_SHA256 = '12514780a6380af243db0db3a2719c20c868ca3bc226daad2e235d80a56d0892';
-const TAU = 0.9, EPS = 0.05, K_MAX = 10, APP_VER = 'v4';
+const TAU = 0.9, EPS = 0.05, K_MAX = 10, APP_VER = 'v4.1';
 const ADVICE_SHORT = '請撥打 165 反詐騙諮詢專線或洽警察機關';
 
 const C = [
@@ -285,7 +285,7 @@ const NEG_RE = /(沒有|並沒|從沒|從未|未曾|不是|不算|並非|並無|
 const CONTRAST_RE = /(卻|不過|只是|結果|後來|反而)/;
 
 const EXAMPLES = [
- {tag:'論文 3.3.6 節範例｜問 3 題', text:'我用遊戲點數付款給對方。'},
+ {tag:'論文 3.3.6 節範例｜問 3 題（依序按：否 → 是 → 是）', text:'我用遊戲點數付款給對方。'},
  {tag:'交友片段｜問 2～4 題', text:'我在交友軟體認識一個網友，聊了一陣子覺得有點怪。'},
  {tag:'廣告片段｜問 2～4 題', text:'我在臉書看到廣告點進去加入群組，對方叫我照他的方式操作。'}
 ];
@@ -730,7 +730,7 @@ const featText = f => Q[f] ? Q[f][1] : lateSelf(f);
 
 function initItemsHtml(withRemove){
   if (!S.init.length) return '';
-  return S.init.map(f => `<li>從描述辨識：${esc(featText(f))}${S.found[f]?` <span class="small">（「${esc(S.found[f])}」）</span>`:''}${withRemove?`<button type="button" class="chip-rm" data-rm="${esc(f)}" aria-label="取消辨識項目 ${esc(f)}" title="辨識有誤？點此移除並重新計算">× 取消</button>`:''}</li>`).join('');
+  return S.init.map(f => `<li>從描述辨識（<b>${esc(f)}</b>）：${esc(featText(f))}${S.found[f]?` <span class="small">（「${esc(S.found[f])}」）</span>`:''}${withRemove?`<button type="button" class="chip-rm" data-rm="${esc(f)}" aria-label="取消辨識項目 ${esc(f)}" title="辨識有誤？點此移除並重新計算">× 取消</button>`:''}</li>`).join('');
 }
 
 function bindRemoveInit(container){
@@ -788,10 +788,16 @@ function nextQ(manual=false){
   const top2Note = (pr[0]===c1 && pr[1]===c2) || (pr[0]===c2 && pr[1]===c1)
     ? `目前前兩高為「${C[c1].s}」（${pct(b[c1])}%）與「${C[c2].s}」（${pct(b[c2])}%），此題在兩類的出現率分別為 ${pct(T[S.cur][c1])}% 與 ${pct(T[S.cur][c2])}%`
     : `目前前兩高為「${C[c1].s}」（${pct(b[c1])}%）與「${C[c2].s}」（${pct(b[c2])}%）；此題整體最能區分「${C[pr[0]].s}」（出現率 ${pct(T[S.cur][pr[0]])}%）與「${C[pr[1]].s}」（出現率 ${pct(T[S.cur][pr[1]])}%）`;
-  const noNote = best.p1 < 0.35 && best.ig > 0 && (best.contribNo / best.ig) > 0.6
-    ? `；雖然答「是」的機率僅 ${(best.p1*100).toFixed(1)}%，但即使答「否」也能大幅排除高機率案類（佔本題資訊增益約 ${Math.round(best.contribNo/best.ig*100)}%）`
-    : '';
-  const why = `為什麼問這題（${esc(S.cur)}）：${top2Note}${noNote}（預期資訊增益 ${best.ig.toFixed(3)} bit）。`;
+  let noNote = '';
+  if (best.p1 < 0.35 && best.ig > 0) {
+    if (best.contribYes >= 0 && best.contribNo / best.ig > 0.6) {
+      noNote = `；雖然答「是」的機率僅 ${(best.p1*100).toFixed(1)}%，但答「否」本身即可大幅降低不確定性（佔本題資訊增益約 ${Math.round(best.contribNo/best.ig*100)}%）`;
+    } else if (best.contribYes < 0) {
+      const h0Now = H(b);
+      noNote = `；雖然答「是」的機率僅 ${(best.p1*100).toFixed(1)}%（若答「是」會讓機率更分散，熵升至 ${best.hy.toFixed(3)} bit），但多數情況答「否」可讓不確定性由 ${h0Now.toFixed(3)} 降至 ${best.hn.toFixed(3)} bit`;
+    }
+  }
+  const why = `為什麼問這題（${esc(S.cur)}）：${top2Note}${noNote}；預期資訊增益 ${best.ig.toFixed(3)} bit。`;
   const n = S.log.length + 1;
   const manualNote = manual && (maxP >= TAU || best.ig < EPS || S.log.length >= K_MAX) ? `<div class="warn" style="margin:0 0 12px">手動追問模式：目前其實已達自動停止門檻（最高 ${pct(maxP)}%，本題預期資訊增益 ${best.ig.toFixed(3)} bit）；回答後會依論文規則重新判斷是否停止。</div>` : '';
   const warnHtml = S.warnMsg ? `<div class="warn" style="margin:0 0 12px">${esc(S.warnMsg)}</div>` : '';
@@ -825,7 +831,7 @@ function undoLast(){
 
 function histHtml(withRemove=false){
   const a = S.init.length ? initItemsHtml(withRemove) : '';
-  const b = S.log.map(x=>`<li>${esc(Q[x.f][0])} → <b>${esc(x.a)}</b></li>`).join('');
+  const b = S.log.map(x=>`<li><b>${esc(x.f)}</b>：${esc(Q[x.f][0])} → <b>${esc(x.a)}</b></li>`).join('');
   return (a + b) || '<li>還沒有（系統會依你的回答即時更新右側機率）</li>';
 }
 
